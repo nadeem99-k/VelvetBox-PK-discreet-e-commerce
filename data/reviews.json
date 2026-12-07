@@ -1,0 +1,22 @@
+[
+  {
+    "id": "rev-1",
+    "productId": 4,
+    "author": "Usman K.",
+    "city": "Lahore",
+    "rating": 5,
+    "comment": "Packing was 100% plain brown box, courier had no clue. Paid 50% via JazzCash and rest on delivery. Smooth experience!",
+    "createdAt": "2026-12-03T07:06:21.537Z",
+    "verified": true
+  },
+  {
+    "id": "rev-2",
+    "productId": 1,
+    "author": "Saad M.",
+    "city": "Karachi",
+    "rating": 5,
+    "comment": "Same-day rider in Karachi arrived in 4 hours. Material is very soft and genuine.",
+    "createdAt": "2026-12-05T07:06:21.537Z",
+    "verified": true
+  }
+]

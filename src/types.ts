@@ -64,6 +64,7 @@ export interface OrderRecord {
   paymentMethod: string;
   advanceChannel?: string;
   paymentReference?: string;
+  paymentScreenshot?: string;
   paymentStatus: PaymentVerificationStatus;
   promoCode?: string;
   subtotal: number;

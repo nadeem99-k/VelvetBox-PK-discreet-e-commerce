@@ -13,12 +13,6 @@ const REVIEWS_FILE = path.join(DATA_DIR, 'reviews.json');
 const PRODUCTS_FILE = path.join(ROOT, 'src', 'data', 'products.json');
 const DIST_DIR = path.join(ROOT, 'dist');
 
-const FREE_SHIPPING_THRESHOLD = 4500;
-const COURIER_FEES = {
-  'TCS Discreet COD': 350,
-  'Leopards Express COD': 300,
-  'Same-Day Private Rider (LHR / KHI / ISB)': 500,
-};
 const VALID_STATUSES = [
   'Order Placed',
   'Discreet Packing',
@@ -45,7 +39,7 @@ function readJsonSafe(filePath, fallback) {
   }
 }
 
-// Seed initial order if empty
+// Seed initial order if missing
 if (!fs.existsSync(ORDERS_FILE)) {
   const createdAt = new Date(Date.now() - 86400000 * 2).toISOString();
   const sampleOrders = [
@@ -62,14 +56,14 @@ if (!fs.existsSync(ORDERS_FILE)) {
         address: 'DHA Phase 5, Sector C',
       },
       delivery: {
-        courier: 'TCS Discreet COD',
-        packaging: 'Unmarked Plain Brown Box (Standard Discreet)',
-        slipLabel: 'Personal Care & Wellness Item',
+        courier: 'Free Delivery on Cash (All Pakistan)',
+        packaging: 'Plain Brown Private Box (No Product Name)',
+        slipLabel: 'Personal Care / Home Item',
         fee: 0,
       },
-      paymentMethod: 'Cash on Delivery (50% Advance + 50% COD)',
-      advanceChannel: 'JazzCash',
-      paymentReference: 'JC-9941283',
+      paymentMethod: 'Free Delivery on Cash (50% Easypaisa Advance + 50% Cash on Delivery)',
+      advanceChannel: 'Easypaisa (03422168420 - Rashed Ali)',
+      paymentReference: 'EP-9941283',
       paymentStatus: 'Verified',
       promoCode: 'VELVET10',
       subtotal: 5499,
@@ -78,10 +72,10 @@ if (!fs.existsSync(ORDERS_FILE)) {
       advanceAmount: 2475,
       codRemainingAmount: 2474,
       timeline: [
-        { status: 'Order Placed', timestamp: createdAt, note: '50% advance TID submitted (JC-9941283).' },
-        { status: 'Discreet Packing', timestamp: new Date(Date.now() - 86400000 * 1.5).toISOString(), note: 'Verified advance & sealed in unmarked plain carton.' },
-        { status: 'Handed to Courier', timestamp: new Date(Date.now() - 86400000).toISOString(), note: 'Dispatched via TCS Discreet COD.' },
-        { status: 'Out for Delivery', timestamp: new Date(Date.now() - 14400000).toISOString(), note: 'Rider out in Lahore DHA — Rs. 2,474 COD balance.' },
+        { status: 'Order Placed', timestamp: createdAt, note: '50% Easypaisa advance screenshot uploaded (Rashed Ali - 03422168420).' },
+        { status: 'Discreet Packing', timestamp: new Date(Date.now() - 86400000 * 1.5).toISOString(), note: 'Payment verified & sealed in plain brown box.' },
+        { status: 'Handed to Courier', timestamp: new Date(Date.now() - 86400000).toISOString(), note: 'Dispatched Free Delivery across Pakistan.' },
+        { status: 'Out for Delivery', timestamp: new Date(Date.now() - 14400000).toISOString(), note: 'Rider out in Lahore — Rs. 2,474 cash on delivery.' },
       ],
       items: [
         {
@@ -106,7 +100,7 @@ if (!fs.existsSync(REVIEWS_FILE)) {
       author: 'Usman K.',
       city: 'Lahore',
       rating: 5,
-      comment: 'Packing was 100% plain brown box, courier had no clue. Paid 50% via JazzCash and rest on delivery. Smooth experience!',
+      comment: 'Free delivery thi, bilkul plain box mein parcel aya. Half payment Easypaisa ki thi aur baqi rider ko cash diya. Bohot acha system hai!',
       createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
       verified: true,
     },
@@ -116,7 +110,7 @@ if (!fs.existsSync(REVIEWS_FILE)) {
       author: 'Saad M.',
       city: 'Karachi',
       rating: 5,
-      comment: 'Same-day rider in Karachi arrived in 4 hours. Material is very soft and genuine.',
+      comment: 'Karachi mein next day free delivery mil gayi. Quality aur privacy dono 10/10 hain.',
       createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
       verified: true,
     },
@@ -128,7 +122,8 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 app.use(cors());
-app.use(express.json({ limit: '1mb' }));
+// Allow up to 4mb for compressed Easypaisa payment screenshots
+app.use(express.json({ limit: '4mb' }));
 
 function getProducts() {
   return readJsonSafe(PRODUCTS_FILE, []);
@@ -152,7 +147,6 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-// Filterable products API
 app.get('/api/products', (req, res) => {
   let list = getProducts();
   const { category, q, minPrice, maxPrice, sort } = req.query;
@@ -176,12 +170,10 @@ app.get('/api/products', (req, res) => {
   res.json(list);
 });
 
-// Orders list + server-side analytics
 app.get('/api/orders', (req, res) => {
   let orders = getOrders();
   const { status, q } = req.query;
 
-  // Compute summary across all orders
   const summary = {
     totalOrders: orders.length,
     totalRevenue: orders.reduce((s, o) => s + (Number(o.total) || 0), 0),
@@ -227,22 +219,25 @@ app.get('/api/orders/track/:query', (req, res) => {
   res.json(matches);
 });
 
-// Server-validated order creation with 50% advance COD enforcement
+// Create order: Free Delivery on Cash + 50% Easypaisa Advance + Screenshot required
 app.post('/api/orders', (req, res) => {
   const body = req.body || {};
   const customer = body.customer || {};
   const rawItems = Array.isArray(body.items) ? body.items : [];
 
   if (!customer.name || !customer.phone || !customer.city || !customer.address || rawItems.length === 0) {
-    return res.status(400).json({ error: 'Missing required customer details or cart items.' });
+    return res.status(400).json({ error: 'Please fill in your Name, Mobile Number, City, and Address.' });
   }
 
   const cleanDigits = String(customer.phone).replace(/\D/g, '');
   if (cleanDigits.length < 10 || cleanDigits.length > 13) {
-    return res.status(400).json({ error: 'Please enter a valid Pakistani mobile number (e.g. 03XX-XXXXXXX).' });
+    return res.status(400).json({ error: 'Please enter a valid Pakistani mobile number (03XX-XXXXXXX).' });
   }
 
-  // Re-verify item prices from authoritative catalog
+  if (!body.paymentScreenshot || typeof body.paymentScreenshot !== 'string' || !body.paymentScreenshot.startsWith('data:image/')) {
+    return res.status(400).json({ error: 'Please upload your 50% Easypaisa payment screenshot to place the order.' });
+  }
+
   const catalog = getProducts();
   const byId = new Map(catalog.map((p) => [p.id, p]));
   const verifiedItems = [];
@@ -261,7 +256,7 @@ app.post('/api/orders', (req, res) => {
   }
 
   if (verifiedItems.length === 0) {
-    return res.status(400).json({ error: 'No valid catalog items found in order.' });
+    return res.status(400).json({ error: 'No valid products found in order.' });
   }
 
   const subtotal = verifiedItems.reduce((s, i) => s + i.price * i.quantity, 0);
@@ -270,17 +265,11 @@ app.post('/api/orders', (req, res) => {
   if (promo === 'VELVET10') discount = Math.round(subtotal * 0.1);
   else if (promo === 'PAK500') discount = Math.min(500, subtotal);
 
-  const courierName = body.delivery?.courier || 'TCS Discreet COD';
-  const baseFee = COURIER_FEES[courierName] ?? 350;
-  const isSameDay = courierName.includes('Same-Day');
-  const deliveryFee = subtotal >= FREE_SHIPPING_THRESHOLD && !isSameDay ? 0 : baseFee;
-
+  // Free Delivery on Cash across Pakistan
+  const deliveryFee = 0;
   const total = Math.max(0, subtotal - discount + deliveryFee);
-  const paymentMethod = String(body.paymentMethod || 'Cash on Delivery (50% Advance + 50% COD)');
-  const isCod = paymentMethod.toLowerCase().includes('cod') || paymentMethod.toLowerCase().includes('50%');
-
-  const advanceAmount = isCod ? Math.ceil(total * 0.5) : total;
-  const codRemainingAmount = isCod ? total - advanceAmount : 0;
+  const advanceAmount = Math.ceil(total * 0.5);
+  const codRemainingAmount = total - advanceAmount;
 
   const orders = getOrders();
   let trackingId = '';
@@ -302,14 +291,15 @@ app.post('/api/orders', (req, res) => {
       address: String(customer.address).trim(),
     },
     delivery: {
-      courier: courierName,
-      packaging: String(body.delivery?.packaging || 'Unmarked Plain Brown Box (Standard Discreet)'),
-      slipLabel: String(body.delivery?.slipLabel || 'Personal Care & Wellness Item'),
-      fee: deliveryFee,
+      courier: 'Free Delivery on Cash (All Pakistan)',
+      packaging: String(body.delivery?.packaging || 'Plain Brown Private Box (No Product Name)'),
+      slipLabel: String(body.delivery?.slipLabel || 'Personal Care / Home Item'),
+      fee: 0,
     },
-    paymentMethod,
-    advanceChannel: String(body.advanceChannel || (isCod ? 'JazzCash' : paymentMethod)),
+    paymentMethod: 'Free Delivery on Cash (50% Easypaisa Advance + 50% Cash on Delivery)',
+    advanceChannel: 'Easypaisa (03422168420 - Rashed Ali)',
     paymentReference: String(body.paymentReference || '').trim(),
+    paymentScreenshot: body.paymentScreenshot,
     paymentStatus: 'Pending Verification',
     promoCode: promo,
     subtotal,
@@ -322,9 +312,7 @@ app.post('/api/orders', (req, res) => {
       {
         status: 'Order Placed',
         timestamp: now,
-        note: isCod
-          ? `Order created. 50% advance (Rs. ${advanceAmount.toLocaleString('en-PK')}) pending verification; Rs. ${codRemainingAmount.toLocaleString('en-PK')} COD on delivery.`
-          : `Full prepaid order (Rs. ${total.toLocaleString('en-PK')}) submitted for priority dispatch.`,
+        note: `Easypaisa screenshot uploaded for 50% advance (Rs. ${advanceAmount.toLocaleString('en-PK')}) to Rashed Ali (03422168420). Remaining Rs. ${codRemainingAmount.toLocaleString('en-PK')} cash on delivery.`,
       },
     ],
     items: verifiedItems,
@@ -376,7 +364,7 @@ app.patch('/api/orders/:trackingId/payment', (req, res) => {
   orders[idx].timeline.push({
     status: orders[idx].status,
     timestamp: new Date().toISOString(),
-    note: `Payment marked "${paymentStatus}"${orders[idx].paymentReference ? ` (TID: ${orders[idx].paymentReference})` : ''}.`,
+    note: `Easypaisa 50% advance marked "${paymentStatus}".`,
   });
   writeJsonAtomic(ORDERS_FILE, orders);
   res.json(orders[idx]);
@@ -393,7 +381,6 @@ app.delete('/api/orders/:trackingId', (req, res) => {
   res.json({ deleted: trackingId });
 });
 
-// Product Reviews API
 app.get('/api/reviews/:productId', (req, res) => {
   const pid = Number(req.params.productId);
   const reviews = getReviews().filter((r) => r.productId === pid);

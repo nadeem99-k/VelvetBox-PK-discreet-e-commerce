@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { CartItem, OrderRecord, Product } from '../types';
-import { FREE_SHIPPING_THRESHOLD } from '../data/pakistan';
 
 interface ToastMessage {
   id: number;
@@ -99,8 +98,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     localStorage.setItem('vb_discreet', String(discreetMode));
     document.title = discreetMode
-      ? 'VelvetBox Wellness — Personal Care & Lifestyle Store'
-      : 'VelvetBox PK — Discreet Wellness Store Pakistan (Rs. 1,299 – 8,799)';
+      ? 'VelvetBox Wellness — Personal Care Store'
+      : 'VelvetBox PK — Free Delivery Cash on Delivery Store Pakistan';
   }, [discreetMode]);
 
   useEffect(() => {
@@ -116,7 +115,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setToasts((prev) => [...prev, { id, text, tone }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3200);
+    }, 3000);
   };
 
   const subtotal = useMemo(
@@ -132,12 +131,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return 0;
   }, [promoCode, subtotal]);
 
-  const shippingFee = useMemo(() => {
-    if (subtotal === 0) return 0;
-    return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : 350;
-  }, [subtotal]);
+  // Single option: Free Delivery on Cash across all Pakistan
+  const shippingFee = 0;
 
-  const total = Math.max(0, subtotal - discountAmount + shippingFee);
+  const total = Math.max(0, subtotal - discountAmount);
 
   const cartCount = useMemo(
     () => cart.reduce((acc, item) => acc + item.quantity, 0),
@@ -154,7 +151,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       return [...prev, { product, quantity }];
     });
-    notify(`Added "${discreetMode ? 'Wellness Item #' + product.id : product.title}" to discreet bag`, 'emerald');
+    notify(
+      `Added "${discreetMode ? 'Private Item #' + product.id : product.title}" to cart`,
+      'emerald'
+    );
   };
 
   const removeFromCart = (productId: number) => {
@@ -180,7 +180,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setWishlist((prev) => {
       const exists = prev.includes(productId);
       const next = exists ? prev.filter((id) => id !== productId) : [...prev, productId];
-      notify(exists ? 'Removed from saved items' : 'Saved to private wishlist', 'rose');
+      notify(exists ? 'Removed from saved list' : 'Saved to wishlist', 'rose');
       return next;
     });
   };
@@ -193,9 +193,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setDiscreetMode((prev) => {
       const next = !prev;
       notify(
-        next
-          ? 'Privacy Blur ON — product images & labels hidden'
-          : 'Privacy Blur OFF — full catalog visuals restored',
+        next ? 'Privacy Blur ON — photos hidden' : 'Privacy Blur OFF — photos visible',
         'amber'
       );
       return next;
@@ -216,7 +214,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     if (clean === 'PAK500') {
       setPromoCode('PAK500');
-      notify('Rs. 500 instant discount applied (PAK500)', 'emerald');
+      notify('Rs. 500 discount applied (PAK500)', 'emerald');
       return { ok: true, message: 'Rs. 500 off applied!' };
     }
     return { ok: false, message: 'Try VELVET10 (10% off) or PAK500 (Rs. 500 off).' };

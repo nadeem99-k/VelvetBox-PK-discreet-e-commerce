@@ -27,7 +27,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
 }) => {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [priceBucket, setPriceBucket] = useState<PriceBucket>('all');
-  const [visibleCount, setVisibleCount] = useState(24);
+  const [visibleCount, setVisibleCount] = useState(12);
 
   const categories = useMemo(() => {
     const counts: Record<string, number> = {};

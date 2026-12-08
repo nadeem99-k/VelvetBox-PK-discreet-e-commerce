@@ -284,6 +284,24 @@ export const AdminOrdersPage: React.FC = () => {
                       </span>
                     ))}
                   </div>
+
+                  {order.paymentScreenshot && (
+                    <div className="pt-2 flex items-center gap-3">
+                      <a
+                        href={order.paymentScreenshot}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl bg-white/5 border border-white/15 hover:border-emerald-400/50 text-[11px] text-emerald-300"
+                      >
+                        <img
+                          src={order.paymentScreenshot}
+                          alt="Easypaisa proof"
+                          className="w-9 h-9 rounded-lg object-cover"
+                        />
+                        <span>View Easypaisa Screenshot</span>
+                      </a>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">

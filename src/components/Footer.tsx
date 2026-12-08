@@ -101,7 +101,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectCategory }) 
             Pakistan Support
           </h4>
           <p className="text-xs text-zinc-400">
-            Cash on Delivery • JazzCash • Easypaisa • Meezan IBFT
+            Free Delivery on Cash • Easypaisa: 0342-2168420 (Rashed Ali)
           </p>
           <a
             href={buildWhatsAppOrderUrl('Assalam-o-Alaikum VelvetBox PK, I have a question about a discreet order.')}

@@ -38,14 +38,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-1.5 min-w-0">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <span className="truncate">
-              <strong>100% Plain Box</strong> • Sale Rs. 1,299 – 8,799 • 50% Advance COD
+              <strong>Free Delivery on Cash</strong> • Plain Box • 50% Easypaisa Advance
             </span>
           </div>
           <div className="hidden md:flex items-center gap-4 text-rose-200/80 shrink-0">
             <span>
               Code: <code className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 font-semibold">VELVET10</code> (10% OFF)
             </span>
-            <span>Free Discreet Delivery over Rs. 4,500</span>
+            <span>Prices Rs. 1,299 – Rs. 8,799</span>
           </div>
           <span className="md:hidden text-[10px] font-semibold text-rose-200 bg-rose-500/20 px-2 py-0.5 rounded-full shrink-0">
             VELVET10

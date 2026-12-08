@@ -181,10 +181,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
 
             {/* 50% Advance COD Split Pill */}
-            <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-500/10 border border-amber-400/25 text-xs text-amber-100">
+            <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-400/25 text-xs text-emerald-100">
               <span>
-                <strong>COD Split:</strong> Pay {formatPKR(halfAdvance)} advance +{' '}
-                {formatPKR(halfCod)} cash on delivery
+                <strong>Free Delivery on Cash:</strong> Pay {formatPKR(halfAdvance)} on Easypaisa
+                + {formatPKR(halfCod)} cash on delivery
               </span>
             </div>
           </div>
@@ -273,7 +273,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               className="w-full py-3 px-5 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>Order Instantly via WhatsApp (+92 304 4077878)</span>
+              <span>Order on WhatsApp (0342-2168420)</span>
             </a>
           </div>
 

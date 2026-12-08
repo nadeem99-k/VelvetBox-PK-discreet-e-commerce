@@ -44,6 +44,19 @@
   scrollbar-width: none;
 }
 
+/* Skip offscreen product card layout/paint on mobile for 60fps scrolling */
+.card-perf {
+  content-visibility: auto;
+  contain-intrinsic-size: 280px 330px;
+}
+
+/* Lightweight radial hero glow (no expensive GPU blur filter) */
+.hero-glow {
+  background:
+    radial-gradient(600px circle at 12% 10%, rgba(225, 29, 72, 0.14), transparent 60%),
+    radial-gradient(500px circle at 88% 85%, rgba(126, 34, 206, 0.1), transparent 60%);
+}
+
 /* Smooth custom desktop scrollbar */
 @media (min-width: 768px) {
   ::-webkit-scrollbar {
@@ -71,7 +84,7 @@
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
@@ -82,7 +95,7 @@
 @keyframes sheetUp {
   from {
     opacity: 0;
-    transform: translate3d(0, 36px, 0);
+    transform: translate3d(0, 28px, 0);
   }
   to {
     opacity: 1;
@@ -100,26 +113,33 @@
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeIn 0.18s ease-out both;
 }
 
 .animate-fade-up {
-  animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-sheet-up {
-  animation: sheetUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-drawer-in {
-  animation: drawerLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: drawerLeft 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Solid translucent surface on mobile (zero scroll lag), glass blur on desktop */
 .glass-panel {
-  background: rgba(16, 13, 22, 0.78);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(14, 12, 20, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@media (min-width: 768px) {
+  .glass-panel {
+    background: rgba(16, 13, 22, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
 }
 
 .velvet-gradient-text {

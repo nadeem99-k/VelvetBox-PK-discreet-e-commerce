@@ -8,10 +8,11 @@ import {
   ShoppingBag,
   Tag,
   Trash2,
+  Truck,
   X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { formatPKR, FREE_SHIPPING_THRESHOLD } from '../data/pakistan';
+import { formatPKR } from '../data/pakistan';
 
 interface CartDrawerProps {
   onCheckout: () => void;
@@ -26,7 +27,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
     removeFromCart,
     subtotal,
     discountAmount,
-    shippingFee,
     total,
     promoCode,
     applyPromoCode,
@@ -39,8 +39,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
 
   if (!isCartOpen) return null;
 
-  const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
-  const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const halfAdvance = Math.ceil(total * 0.5);
+  const remainingCod = total - halfAdvance;
 
   const handleApplyPromo = (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,7 +51,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex justify-end bg-black/75 animate-fade-in"
       onClick={() => setIsCartOpen(false)}
     >
       <aside
@@ -63,8 +63,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="w-5 h-5 text-rose-400" />
             <div>
-              <h2 className="font-semibold text-white text-base">Discreet Shopping Bag</h2>
-              <p className="text-[11px] text-zinc-400">Plain unmarked packaging included free</p>
+              <h2 className="font-semibold text-white text-base">Your Cart</h2>
+              <p className="text-[11px] text-emerald-400">Free Delivery on Cash • Plain Box</p>
             </div>
           </div>
           <button
@@ -75,27 +75,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
           </button>
         </div>
 
-        {/* Free Shipping Bar */}
-        <div className="px-4 sm:px-5 py-3 bg-white/[0.02] border-b border-white/5 space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
-            {remainingForFree === 0 && subtotal > 0 ? (
-              <span className="text-emerald-400 font-medium">
-                Free Nationwide Discreet Shipping Unlocked!
-              </span>
-            ) : (
-              <span className="text-zinc-300">
-                Add <strong className="text-white">{formatPKR(remainingForFree)}</strong> for Free
-                Pakistan Shipping
-              </span>
-            )}
-            <span className="text-zinc-400">{progress}%</span>
-          </div>
-          <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-rose-500 to-emerald-400 transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
+        {/* Free Delivery Banner */}
+        <div className="px-4 sm:px-5 py-2.5 bg-emerald-500/10 border-b border-emerald-500/20 flex items-center gap-2 text-xs text-emerald-300 font-medium">
+          <Truck className="w-4 h-4 shrink-0" />
+          <span>Free Delivery on Cash unlocked for all Pakistan orders!</span>
         </div>
 
         {/* Cart Items */}
@@ -105,9 +88,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
               <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center">
                 <ShoppingBag className="w-7 h-7 text-zinc-500" />
               </div>
-              <p className="text-base font-semibold text-white">Your bag is empty</p>
+              <p className="text-base font-semibold text-white">Your cart is empty</p>
               <p className="text-xs text-zinc-400 max-w-xs">
-                Browse 183 imported wellness essentials with Cash on Delivery across Pakistan.
+                Pick any product and tap Order Now to get Free Cash on Delivery anywhere in Pakistan.
               </p>
             </div>
           ) : (
@@ -134,11 +117,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                   <div className="flex items-start justify-between gap-2">
                     <h4 className="text-xs font-semibold text-white line-clamp-2">
-                      {discreetMode ? `Wellness Item #${product.id}` : product.title}
+                      {discreetMode ? `Private Item #${product.id}` : product.title}
                     </h4>
                     <button
                       onClick={() => removeFromCart(product.id)}
-                      className="p-1 text-zinc-500 hover:text-rose-400 transition-colors cursor-pointer"
+                      className="p-1 text-zinc-500 hover:text-rose-400 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -176,7 +159,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
         {/* Footer Summary */}
         {cart.length > 0 && (
           <div className="p-4 sm:p-5 border-t border-white/10 bg-[#0d0b12] space-y-3.5">
-            {/* Promo Code */}
             <form onSubmit={handleApplyPromo} className="space-y-1.5">
               <div className="flex gap-2">
                 <div className="relative flex-1">
@@ -185,7 +167,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
                     type="text"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value)}
-                    placeholder="Promo (VELVET10 / PAK500)"
+                    placeholder="Promo code (VELVET10 / PAK500)"
                     className="w-full bg-white/5 border border-white/10 rounded-xl pl-8 pr-3 py-2 text-base sm:text-xs text-white placeholder:text-zinc-500 outline-none focus:border-rose-400/50"
                   />
                 </div>
@@ -215,7 +197,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
               )}
             </form>
 
-            {/* Totals */}
             <div className="space-y-1.5 text-xs">
               <div className="flex justify-between text-zinc-400">
                 <span>Subtotal</span>
@@ -228,19 +209,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
                 </div>
               )}
               <div className="flex justify-between text-zinc-400">
-                <span>Discreet Shipping</span>
-                <span className={shippingFee === 0 ? 'text-emerald-400 font-medium' : 'text-zinc-200'}>
-                  {shippingFee === 0 ? 'FREE' : formatPKR(shippingFee)}
-                </span>
+                <span>Delivery Charges</span>
+                <span className="text-emerald-400 font-bold">FREE (Rs. 0)</span>
               </div>
               <div className="flex justify-between text-base font-bold text-white pt-2 border-t border-white/10">
                 <span>Total (PKR)</span>
                 <span>{formatPKR(total)}</span>
               </div>
               <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-[11px] text-amber-100 flex items-center justify-between gap-2">
-                <span>COD Policy (50% Advance):</span>
+                <span>Half Payment (Easypaisa):</span>
                 <span className="font-bold text-amber-300">
-                  {formatPKR(Math.ceil(total * 0.5))} Now + {formatPKR(total - Math.ceil(total * 0.5))} on Delivery
+                  {formatPKR(halfAdvance)} Now + {formatPKR(remainingCod)} Cash on Delivery
                 </span>
               </div>
             </div>
@@ -252,13 +231,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
               }}
               className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-xl shadow-rose-950/60 active:scale-[0.98] transition-transform cursor-pointer"
             >
-              <span>Proceed to Discreet Checkout</span>
+              <span>Order Now (Free Delivery)</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-400">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Cash on Delivery • JazzCash • Easypaisa • Bank Transfer</span>
+              <span>100% Plain Box • 50% Easypaisa + 50% Cash on Delivery</span>
             </div>
           </div>
         )}

@@ -58,7 +58,7 @@ export const SINGLE_DELIVERY_OPTION = {
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   storeName: 'VelvetBox PK',
   tagline: 'Lush Private Store',
-  whatsappNumber: '923410720377',
+  whatsappNumber: '923272017305',
   easypaisa: EASYPAISA_ACCOUNT,
   advancePercent: 50,
   freeDeliveryLabel: SINGLE_DELIVERY_OPTION.name,
@@ -89,8 +89,8 @@ export function formatPKR(amount: number): string {
   return `Rs. ${Math.round(amount).toLocaleString('en-PK')}`;
 }
 
-export function buildWhatsAppOrderUrl(message: string, phone = '923410720377'): string {
-  const digits = phone.replace(/\D/g, '') || '923410720377';
+export function buildWhatsAppOrderUrl(message: string, phone = '923272017305'): string {
+  const digits = phone.replace(/\D/g, '') || '923272017305';
   const normalized = digits.startsWith('0') ? `92${digits.slice(1)}` : digits;
   return `https://api.whatsapp.com/send?phone=${normalized}&text=${encodeURIComponent(message)}`;
 }

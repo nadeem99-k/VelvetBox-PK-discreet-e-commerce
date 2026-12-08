@@ -152,7 +152,7 @@ export const AdminSettingsTab: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-zinc-400 mb-1">WhatsApp Number (e.g. 923410720377)</label>
+              <label className="block text-zinc-400 mb-1">WhatsApp Number (e.g. 923272017305)</label>
               <input
                 value={form.whatsappNumber}
                 onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })}

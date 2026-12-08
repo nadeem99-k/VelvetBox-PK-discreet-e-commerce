@@ -96,7 +96,7 @@ function verifyPassword(password, storedHash) {
 const DEFAULT_SETTINGS = {
   storeName: 'VelvetBox PK',
   tagline: 'Lush Private Store',
-  whatsappNumber: '923410720377',
+  whatsappNumber: '923272017305',
   easypaisa: {
     service: 'Easypaisa',
     number: '03422168420',

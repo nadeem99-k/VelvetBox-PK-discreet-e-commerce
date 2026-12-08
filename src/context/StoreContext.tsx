@@ -1,5 +1,10 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import productsData from '../data/products.json';
 import { CartItem, OrderRecord, Product } from '../types';
+
+const CATALOG_BY_ID = new Map<number, Product>(
+  (productsData as Product[]).map((p) => [p.id, p])
+);
 
 interface ToastMessage {
   id: number;
@@ -42,7 +47,13 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem('vb_cart') || '[]');
+      const saved: CartItem[] = JSON.parse(localStorage.getItem('vb_cart') || '[]');
+      return saved
+        .map((item) => {
+          const fresh = CATALOG_BY_ID.get(item.product?.id);
+          return fresh ? { ...item, product: fresh } : null;
+        })
+        .filter((x): x is CartItem => Boolean(x));
     } catch {
       return [];
     }

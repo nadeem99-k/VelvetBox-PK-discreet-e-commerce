@@ -273,7 +273,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               className="w-full py-3 px-5 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>Order on WhatsApp (0342-2168420)</span>
+              <span>Need Help? Chat on WhatsApp</span>
             </a>
           </div>
 

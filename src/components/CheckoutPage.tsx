@@ -250,7 +250,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
               Order Placed • Free Delivery on Cash
             </p>
             <h1 className="font-serif-display text-2xl sm:text-4xl font-bold text-white">
-              Shukriya, {confirmedOrder.customer.name}!
+              Thank You, {confirmedOrder.customer.name}!
             </h1>
             <p className="text-xs sm:text-sm text-zinc-300 max-w-lg mx-auto">
               Your Easypaisa payment screenshot has been received. After quick verification, your
@@ -615,10 +615,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
                     Send Half Payment ({formatPKR(halfAdvance)}) on Easypaisa
                   </h2>
                   <p className="text-xs text-zinc-300 leading-relaxed">
-                    Order confirm karne ke liye <strong>50% Advance</strong> zaroori hai taa-ke fake
-                    orders na hon aur aap ka private parcel fast dispatch ho. Baqi{' '}
-                    <strong className="text-emerald-300">{formatPKR(remainingCash)}</strong> aap
-                    parcel milne par rider ko cash dein ge.
+                    To confirm your order and prevent fake bookings or uncollected returns,{' '}
+                    <strong>50% advance payment</strong> is required before shipping. You will pay
+                    the remaining <strong className="text-emerald-300">{formatPKR(remainingCash)}</strong>{' '}
+                    in cash to the rider when your plain private parcel arrives.
                   </p>
                 </div>
 

@@ -84,11 +84,14 @@ export const AdminSettingsTab: React.FC = () => {
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPassword.length < 6) {
+    const trimmedCurrent = currentPassword.trim();
+    const trimmedNew = newPassword.trim();
+    const trimmedConfirm = confirmPassword.trim();
+    if (trimmedNew.length < 6) {
       notify('New password must be at least 6 characters.', 'amber');
       return;
     }
-    if (newPassword !== confirmPassword) {
+    if (trimmedNew !== trimmedConfirm) {
       notify('New passwords do not match.', 'amber');
       return;
     }
@@ -100,7 +103,7 @@ export const AdminSettingsTab: React.FC = () => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${adminToken}`,
         },
-        body: JSON.stringify({ currentPassword, newPassword }),
+        body: JSON.stringify({ currentPassword: trimmedCurrent, newPassword: trimmedNew }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

@@ -24,12 +24,32 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onBack }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: password.trim() }),
       });
-      const data = await res.json().catch(() => ({}));
+      const contentType = res.headers.get('content-type') || '';
+      const isJson = contentType.includes('application/json');
+      const data = isJson ? await res.json().catch(() => null) : null;
+
       if (!res.ok) {
-        setError(data.error || 'Incorrect admin password.');
+        if (data && typeof data.error === 'string' && data.error) {
+          setError(data.error);
+        } else if (res.status === 404 || res.status === 405 || res.status >= 500) {
+          setError(
+            `Admin API server is not reachable (HTTP ${res.status}). Make sure the Node backend ("npm start" or "npm run dev") is running and serving /api routes.`
+          );
+        } else {
+          setError('Incorrect admin password.');
+        }
         setLoading(false);
         return;
       }
+
+      if (!data || !data.token) {
+        setError(
+          'Backend API returned an unexpected response. Make sure the Node server is running (not a static-only deploy).'
+        );
+        setLoading(false);
+        return;
+      }
+
       setAdminToken(data.token);
       notify('Welcome to VelvetBox PK Admin Panel', 'emerald');
     } catch {

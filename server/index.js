@@ -17,6 +17,33 @@ const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const PRODUCTS_FILE = path.join(ROOT, 'src', 'data', 'products.json');
 const DIST_DIR = path.join(ROOT, 'dist');
 
+function loadEnvFiles() {
+  for (const fileName of ['.env', '.env.local']) {
+    const filePath = path.join(ROOT, fileName);
+    if (!fs.existsSync(filePath)) continue;
+    const lines = fs.readFileSync(filePath, 'utf-8').split(/\r?\n/);
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#')) continue;
+      const eqIdx = line.indexOf('=');
+      if (eqIdx <= 0) continue;
+      const key = line.slice(0, eqIdx).trim();
+      let val = line.slice(eqIdx + 1).trim();
+      if (
+        (val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"))
+      ) {
+        val = val.slice(1, -1);
+      }
+      if (process.env[key] === undefined) {
+        process.env[key] = val;
+      }
+    }
+  }
+}
+
+loadEnvFiles();
+
 const VALID_STATUSES = [
   'Order Placed',
   'Discreet Packing',
@@ -89,13 +116,24 @@ const DEFAULT_SETTINGS = {
   tokenVersion: 1,
 };
 
+function getEnvAdminPassword() {
+  return String(process.env.ADMIN_PASSWORD || '').trim();
+}
+
+function sha256Hex(value) {
+  return crypto.createHash('sha256').update(String(value)).digest('hex');
+}
+
 function ensureSettings() {
+  const envPass = getEnvAdminPassword();
+  const envFingerprint = envPass ? sha256Hex(envPass) : '';
   const existing = readJsonSafe(SETTINGS_FILE, null);
   if (!existing) {
-    const initialPass = process.env.ADMIN_PASSWORD || 'sanarehan';
+    const initialPass = envPass || 'sanarehan';
     const created = {
       ...DEFAULT_SETTINGS,
       adminPasswordHash: hashPassword(initialPass),
+      ...(envFingerprint ? { envPasswordSynced: envFingerprint } : {}),
       tokenSecret: crypto.randomBytes(32).toString('hex'),
     };
     writeJsonAtomic(SETTINGS_FILE, created);
@@ -103,8 +141,13 @@ function ensureSettings() {
   }
   let changed = false;
   const merged = { ...DEFAULT_SETTINGS, ...existing };
-  if (!merged.adminPasswordHash) {
-    merged.adminPasswordHash = hashPassword(process.env.ADMIN_PASSWORD || 'sanarehan');
+  if (envPass && merged.envPasswordSynced !== envFingerprint) {
+    merged.adminPasswordHash = hashPassword(envPass);
+    merged.envPasswordSynced = envFingerprint;
+    merged.tokenVersion = (Number(merged.tokenVersion) || 1) + 1;
+    changed = true;
+  } else if (!merged.adminPasswordHash) {
+    merged.adminPasswordHash = hashPassword(envPass || 'sanarehan');
     changed = true;
   }
   if (!merged.tokenSecret) {
@@ -119,6 +162,25 @@ function ensureSettings() {
   return merged;
 }
 
+if (process.argv.includes('--reset-admin')) {
+  const targetPass = getEnvAdminPassword() || 'sanarehan';
+  const current = ensureSettings();
+  current.adminPasswordHash = hashPassword(targetPass);
+  current.tokenVersion = (Number(current.tokenVersion) || 1) + 1;
+  if (getEnvAdminPassword()) {
+    current.envPasswordSynced = sha256Hex(targetPass);
+  } else {
+    delete current.envPasswordSynced;
+  }
+  writeJsonAtomic(SETTINGS_FILE, current);
+  console.log(
+    getEnvAdminPassword()
+      ? 'Admin password reset from ADMIN_PASSWORD environment variable.'
+      : 'Admin password reset to default (sanarehan).'
+  );
+  process.exit(0);
+}
+
 ensureSettings();
 
 function getSettingsRaw() {
@@ -126,7 +188,13 @@ function getSettingsRaw() {
 }
 
 function getPublicSettings() {
-  const { adminPasswordHash: _p, tokenSecret: _s, tokenVersion: _v, ...pub } = getSettingsRaw();
+  const {
+    adminPasswordHash: _p,
+    tokenSecret: _s,
+    tokenVersion: _v,
+    envPasswordSynced: _e,
+    ...pub
+  } = getSettingsRaw();
   return pub;
 }
 
@@ -252,6 +320,10 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json({ limit: '6mb' }));
 app.use('/uploads', express.static(UPLOADS_DIR));
+
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true });
+});
 
 function getProducts() {
   return readJsonSafe(PRODUCTS_FILE, []);
@@ -768,7 +840,7 @@ app.post('/api/admin/login', (req, res) => {
     });
   }
 
-  const { password } = req.body || {};
+  const password = String(req.body?.password || '').trim();
   const settings = getSettingsRaw();
   if (!password || !verifyPassword(password, settings.adminPasswordHash)) {
     const expiredLock = record && record.lockedUntil > 0 && record.lockedUntil <= now;
@@ -802,15 +874,16 @@ app.post('/api/admin/logout', requireAdmin, (_req, res) => {
 });
 
 app.post('/api/admin/change-password', requireAdmin, (req, res) => {
-  const { currentPassword, newPassword } = req.body || {};
+  const currentPassword = String(req.body?.currentPassword || '').trim();
+  const newPassword = String(req.body?.newPassword || '').trim();
   const settings = getSettingsRaw();
   if (!verifyPassword(currentPassword, settings.adminPasswordHash)) {
     return res.status(400).json({ error: 'Current password is incorrect.' });
   }
-  if (!newPassword || String(newPassword).length < 6) {
+  if (!newPassword || newPassword.length < 6) {
     return res.status(400).json({ error: 'Admin password must be at least 6 characters.' });
   }
-  settings.adminPasswordHash = hashPassword(String(newPassword));
+  settings.adminPasswordHash = hashPassword(newPassword);
   settings.tokenVersion = (Number(settings.tokenVersion) || 1) + 1;
   const { token, expiresAt } = signAdminToken(settings.tokenSecret, settings.tokenVersion);
   writeJsonAtomic(SETTINGS_FILE, settings);

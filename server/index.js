@@ -2,20 +2,27 @@ import express from 'express';
 import cors from 'cors';
 import crypto from 'crypto';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
 
+const require = createRequire(import.meta.url);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
-const DATA_DIR = path.join(ROOT, 'data');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const SEED_DATA_DIR = path.join(ROOT, 'data');
+const DATA_DIR = IS_VERCEL ? path.join(os.tmpdir(), 'velvetbox-data') : SEED_DATA_DIR;
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const REVIEWS_FILE = path.join(DATA_DIR, 'reviews.json');
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
-const PRODUCTS_FILE = path.join(ROOT, 'src', 'data', 'products.json');
+const SEED_PRODUCTS_FILE = path.join(ROOT, 'src', 'data', 'products.json');
+const PRODUCTS_FILE = IS_VERCEL ? path.join(DATA_DIR, 'products.json') : SEED_PRODUCTS_FILE;
 const DIST_DIR = path.join(ROOT, 'dist');
+const BUNDLED_PRODUCTS = require('../src/data/products.json');
 
 function loadEnvFiles() {
   for (const fileName of ['.env', '.env.local']) {
@@ -124,9 +131,21 @@ function sha256Hex(value) {
   return crypto.createHash('sha256').update(String(value)).digest('hex');
 }
 
+function getStableTokenSecret() {
+  if (process.env.TOKEN_SECRET) return String(process.env.TOKEN_SECRET).trim();
+  if (IS_VERCEL) {
+    return crypto
+      .createHmac('sha256', 'velvetbox-pk-vercel-secret')
+      .update(getEnvAdminPassword() || 'sanarehan')
+      .digest('hex');
+  }
+  return crypto.randomBytes(32).toString('hex');
+}
+
 function ensureSettings() {
   const envPass = getEnvAdminPassword();
   const envFingerprint = envPass ? sha256Hex(envPass) : '';
+  const stableSecret = getStableTokenSecret();
   const existing = readJsonSafe(SETTINGS_FILE, null);
   if (!existing) {
     const initialPass = envPass || 'sanarehan';
@@ -134,7 +153,7 @@ function ensureSettings() {
       ...DEFAULT_SETTINGS,
       adminPasswordHash: hashPassword(initialPass),
       ...(envFingerprint ? { envPasswordSynced: envFingerprint } : {}),
-      tokenSecret: crypto.randomBytes(32).toString('hex'),
+      tokenSecret: stableSecret,
     };
     writeJsonAtomic(SETTINGS_FILE, created);
     return created;
@@ -150,8 +169,8 @@ function ensureSettings() {
     merged.adminPasswordHash = hashPassword(envPass || 'sanarehan');
     changed = true;
   }
-  if (!merged.tokenSecret) {
-    merged.tokenSecret = crypto.randomBytes(32).toString('hex');
+  if (!merged.tokenSecret || (IS_VERCEL && merged.tokenSecret !== stableSecret)) {
+    merged.tokenSecret = stableSecret;
     changed = true;
   }
   if (!merged.tokenVersion) {
@@ -301,13 +320,19 @@ function requireUser(req, res, next) {
   next();
 }
 
-// Initialize empty data files if missing (no dummy data)
+// Initialize data files if missing (seed from repo data/ on Vercel /tmp)
 if (!fs.existsSync(ORDERS_FILE)) {
-  writeJsonAtomic(ORDERS_FILE, []);
+  const seedOrders = IS_VERCEL
+    ? readJsonSafe(path.join(SEED_DATA_DIR, 'orders.json'), [])
+    : [];
+  writeJsonAtomic(ORDERS_FILE, seedOrders);
 }
 
 if (!fs.existsSync(REVIEWS_FILE)) {
-  writeJsonAtomic(REVIEWS_FILE, []);
+  const seedReviews = IS_VERCEL
+    ? readJsonSafe(path.join(SEED_DATA_DIR, 'reviews.json'), [])
+    : [];
+  writeJsonAtomic(REVIEWS_FILE, seedReviews);
 }
 
 if (!fs.existsSync(USERS_FILE)) {
@@ -321,12 +346,14 @@ app.use(cors());
 app.use(express.json({ limit: '6mb' }));
 app.use('/uploads', express.static(UPLOADS_DIR));
 
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true });
-});
-
 function getProducts() {
-  return readJsonSafe(PRODUCTS_FILE, []);
+  if (IS_VERCEL) {
+    if (fs.existsSync(PRODUCTS_FILE)) {
+      return readJsonSafe(PRODUCTS_FILE, BUNDLED_PRODUCTS);
+    }
+    return BUNDLED_PRODUCTS;
+  }
+  return readJsonSafe(PRODUCTS_FILE, BUNDLED_PRODUCTS);
 }
 
 function getOrders() {
@@ -402,6 +429,9 @@ function slugify(text) {
 function saveBase64Image(dataUrl, filename = 'upload.jpg') {
   const match = String(dataUrl || '').match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
   if (!match) return null;
+  if (IS_VERCEL) {
+    return dataUrl;
+  }
   let ext = match[1].toLowerCase();
   if (ext === 'jpeg') ext = 'jpg';
   if (!['jpg', 'png', 'webp', 'gif'].includes(ext)) ext = 'jpg';
@@ -1308,14 +1338,18 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
   res.json(getPublicSettings());
 });
 
-if (fs.existsSync(DIST_DIR)) {
-  app.use(express.static(DIST_DIR));
-  app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) return next();
-    res.sendFile(path.join(DIST_DIR, 'index.html'));
+if (!IS_VERCEL) {
+  if (fs.existsSync(DIST_DIR)) {
+    app.use(express.static(DIST_DIR));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) return next();
+      res.sendFile(path.join(DIST_DIR, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, () => {
+    console.log(`VelvetBox PK server listening on http://localhost:${PORT}`);
   });
 }
 
-app.listen(PORT, () => {
-  console.log(`VelvetBox PK server listening on http://localhost:${PORT}`);
-});
+export default app;

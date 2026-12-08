@@ -2,11 +2,12 @@
 
 @layer base {
   :root {
-    --bg-velvet: #0b0712;
-    --surface-plum: #150e20;
-    --surface-card: #1a1126;
+    --bg-velvet: #07050c;
+    --surface-plum: #130c1d;
+    --surface-card: #1a1026;
     --accent-rose: #f43f5e;
-    --accent-gold: #f5d0a9;
+    --accent-gold: #fbbf24;
+    --accent-emerald: #10b981;
   }
 
   html {
@@ -16,8 +17,8 @@
 
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #0b0712;
-    color: #faf5f7;
+    background-color: #07050c;
+    color: #fdf8fa;
     overflow-x: hidden;
     overscroll-behavior-y: none;
   }
@@ -35,7 +36,6 @@
   }
 }
 
-/* Hide horizontal scrollbars for touch-swipe strips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -44,39 +44,42 @@
   scrollbar-width: none;
 }
 
-/* Skip offscreen product card layout/paint on mobile for 60fps scrolling */
 .card-perf {
   content-visibility: auto;
   contain-intrinsic-size: 280px 330px;
 }
 
-/* Lush velvet-plum + champagne-rose ambient hero background (zero GPU blur lag) */
+/* Vibrant lush ambient gradient mesh (0 GPU blur lag) */
 .hero-glow {
   background:
-    radial-gradient(680px circle at 12% 8%, rgba(244, 63, 94, 0.2), transparent 58%),
-    radial-gradient(560px circle at 88% 18%, rgba(217, 70, 239, 0.13), transparent 55%),
-    radial-gradient(520px circle at 60% 92%, rgba(245, 158, 11, 0.1), transparent 58%),
-    linear-gradient(180deg, #13091d 0%, #0b0712 100%);
+    radial-gradient(640px circle at 8% 10%, rgba(244, 63, 94, 0.24), transparent 55%),
+    radial-gradient(520px circle at 92% 15%, rgba(251, 191, 36, 0.14), transparent 52%),
+    radial-gradient(500px circle at 50% 95%, rgba(16, 185, 129, 0.1), transparent 55%),
+    linear-gradient(180deg, #160921 0%, #090511 100%);
 }
 
-/* Lush card surface */
+/* Crisp elevated lush card surface */
 .lush-card {
-  background: linear-gradient(165deg, rgba(31, 20, 44, 0.92) 0%, rgba(18, 11, 27, 0.98) 100%);
-  border: 1px solid rgba(251, 182, 206, 0.12);
+  background: linear-gradient(165deg, rgba(33, 20, 48, 0.94) 0%, rgba(16, 10, 24, 0.98) 100%);
+  border: 1px solid rgba(253, 164, 175, 0.16);
 }
 
 .lush-card:hover {
-  border-color: rgba(251, 113, 133, 0.42);
+  border-color: rgba(251, 113, 133, 0.5);
 }
 
-/* Smooth continuous ticker ("pati") animation */
+/* Highlighted gradient ring card for hero & flash deals */
+.lush-highlight-ring {
+  background:
+    linear-gradient(165deg, rgba(36, 19, 52, 0.97), rgba(14, 9, 22, 0.99)) padding-box,
+    linear-gradient(135deg, rgba(244, 63, 94, 0.55), rgba(251, 191, 36, 0.4), rgba(16, 185, 129, 0.45)) border-box;
+  border: 1px solid transparent;
+}
+
+/* Continuous smooth ticker */
 @keyframes marqueeScroll {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 .ticker-track {
@@ -90,93 +93,59 @@
   animation-play-state: paused;
 }
 
-/* Smooth custom desktop scrollbar */
 @media (min-width: 768px) {
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #0e0916;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #362047;
-    border-radius: 9999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #f43f5e;
-  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #0c0714; }
+  ::-webkit-scrollbar-thumb { background: #3b2050; border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #f43f5e; }
 }
 
-/* GPU-accelerated smooth UI animations */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
 @keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes sheetUp {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 28px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes drawerRight {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes drawerLeft {
-  from {
-    transform: translate3d(100%, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.18s ease-out both;
-}
+.animate-fade-in { animation: fadeIn 0.18s ease-out both; }
+.animate-fade-up { animation: fadeInUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-sheet-up { animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-drawer-in { animation: drawerRight 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-menu-in { animation: drawerLeft 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-.animate-fade-up {
-  animation: fadeInUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-sheet-up {
-  animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-drawer-in {
-  animation: drawerLeft 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Solid translucent surface on mobile (zero scroll lag), glass blur on desktop */
 .glass-panel {
-  background: rgba(18, 11, 27, 0.96);
-  border: 1px solid rgba(251, 182, 206, 0.1);
+  background: rgba(16, 10, 25, 0.96);
+  border: 1px solid rgba(253, 164, 175, 0.12);
 }
 
 @media (min-width: 768px) {
   .glass-panel {
-    background: rgba(20, 12, 30, 0.85);
+    background: rgba(18, 11, 28, 0.86);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
 }
 
 .velvet-gradient-text {
-  background: linear-gradient(135deg, #fff7ed 0%, #f9c5b4 35%, #fb7185 70%, #f43f5e 100%);
+  background: linear-gradient(135deg, #fffbeb 0%, #fde68a 30%, #fb7185 70%, #f43f5e 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

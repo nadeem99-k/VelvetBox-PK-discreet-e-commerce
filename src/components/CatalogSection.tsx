@@ -3,10 +3,14 @@ import { ArrowDownUp, Filter, RotateCcw, Sparkles, X } from 'lucide-react';
 import { Product } from '../types';
 import { ProductCard } from './ProductCard';
 
+export type PriceBucket = 'all' | 'under-1500' | '1500-3000' | '3000-6000' | '6000-9000';
+
 interface CatalogSectionProps {
   products: Product[];
   selectedCategory: string;
   onSelectCategory: (cat: string) => void;
+  priceBucket: PriceBucket;
+  onPriceBucketChange: (bucket: PriceBucket) => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   onOpenProduct: (slug: string) => void;
@@ -14,19 +18,19 @@ interface CatalogSectionProps {
 }
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating' | 'discount';
-type PriceBucket = 'all' | 'under-1500' | '1500-3000' | '3000-6000' | '6000-9000';
 
 export const CatalogSection: React.FC<CatalogSectionProps> = ({
   products,
   selectedCategory,
   onSelectCategory,
+  priceBucket,
+  onPriceBucketChange,
   searchQuery,
   onSearchChange,
   onOpenProduct,
   onQuickView,
 }) => {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
-  const [priceBucket, setPriceBucket] = useState<PriceBucket>('all');
   const [visibleCount, setVisibleCount] = useState(24);
 
   const categories = useMemo(() => {
@@ -75,7 +79,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
 
   const resetFilters = () => {
     onSelectCategory('All');
-    setPriceBucket('all');
+    onPriceBucketChange('all');
     setSortBy('featured');
     onSearchChange('');
     setVisibleCount(24);
@@ -106,7 +110,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
             <select
               value={priceBucket}
               onChange={(e) => {
-                setPriceBucket(e.target.value as PriceBucket);
+                onPriceBucketChange(e.target.value as PriceBucket);
                 setVisibleCount(24);
               }}
               className="w-full bg-transparent text-xs text-zinc-200 outline-none cursor-pointer"

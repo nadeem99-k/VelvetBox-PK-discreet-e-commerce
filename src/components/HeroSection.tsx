@@ -130,7 +130,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {/* Right Featured Showcase Card */}
         <div className="lg:col-span-5 animate-fade-up">
-          <div className="relative rounded-3xl p-3.5 sm:p-5 lush-card shadow-2xl shadow-rose-950/40">
+          <div className="relative rounded-3xl p-3.5 sm:p-5 lush-highlight-ring shadow-2xl shadow-rose-950/50">
             <div className="flex items-center justify-between mb-2.5 sm:mb-3">
               <span className="px-3 py-1 rounded-full bg-gradient-to-r from-rose-500/25 to-amber-500/20 border border-rose-300/35 text-[10px] sm:text-[11px] font-semibold text-amber-200">
                 Top Selling in Pakistan

@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { MessageCircle } from 'lucide-react';
+import { ArrowUp, MessageCircle } from 'lucide-react';
 import productsData from './data/products.json';
 import { Product } from './types';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { ActivePage, Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { CatalogSection } from './components/CatalogSection';
+import { FlashDealsStrip } from './components/FlashDealsStrip';
+import { CatalogSection, PriceBucket } from './components/CatalogSection';
 import { QuickViewModal } from './components/QuickViewModal';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { CartDrawer } from './components/CartDrawer';
@@ -17,6 +18,7 @@ import { Footer } from './components/Footer';
 import { AgeGateModal } from './components/AgeGateModal';
 import { ProductCard } from './components/ProductCard';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { MobileMenuDrawer } from './components/MobileMenuDrawer';
 import { buildWhatsAppOrderUrl } from './data/pakistan';
 
 const ALL_PRODUCTS = productsData as Product[];
@@ -27,8 +29,30 @@ const StoreShell: React.FC = () => {
   const [activeSlug, setActiveSlug] = useState<string>('');
   const [trackQuery, setTrackQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [priceBucket, setPriceBucket] = useState<PriceBucket>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  const categories = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const p of ALL_PRODUCTS) {
+      counts[p.category] = (counts[p.category] || 0) + 1;
+    }
+    return [
+      { name: 'All', count: ALL_PRODUCTS.length },
+      ...Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([name, count]) => ({ name, count })),
+    ];
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setShowScrollTop(window.scrollY > 520);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -95,7 +119,7 @@ const StoreShell: React.FC = () => {
     ALL_PRODUCTS[0];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0b0712] text-[#faf5f7] pb-16 md:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#07050c] text-[#fdf8fa] pb-16 md:pb-0">
       <AgeGateModal />
 
       <Navbar
@@ -103,6 +127,23 @@ const StoreShell: React.FC = () => {
         onNavigate={navigate}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        onOpenMobileMenu={() => setMobileMenuOpen(true)}
+      />
+
+      <MobileMenuDrawer
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        categories={categories}
+        selectedCategory={selectedCategory}
+        onSelectCategory={(cat) => {
+          setSelectedCategory(cat);
+          jumpToCatalog();
+        }}
+        onSelectPriceBucket={(bucket) => {
+          setPriceBucket(bucket);
+          jumpToCatalog();
+        }}
+        onNavigate={navigate}
       />
 
       <main className="flex-1">
@@ -121,10 +162,17 @@ const StoreShell: React.FC = () => {
               onOpenProduct={(slug) => navigate('product', slug)}
             />
 
+            <FlashDealsStrip
+              products={ALL_PRODUCTS}
+              onOpenProduct={(slug) => navigate('product', slug)}
+            />
+
             <CatalogSection
               products={ALL_PRODUCTS}
               selectedCategory={selectedCategory}
               onSelectCategory={setSelectedCategory}
+              priceBucket={priceBucket}
+              onPriceBucketChange={setPriceBucket}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               onOpenProduct={(slug) => navigate('product', slug)}
@@ -171,7 +219,7 @@ const StoreShell: React.FC = () => {
               </p>
             </div>
             {wishlistProducts.length === 0 ? (
-              <div className="p-10 sm:p-12 rounded-3xl bg-[#13101a] border border-white/10 text-center space-y-4">
+              <div className="p-10 sm:p-12 rounded-3xl lush-card text-center space-y-4">
                 <p className="text-zinc-300 text-sm">You haven’t saved any items yet.</p>
                 <button
                   onClick={() => navigate('home')}
@@ -204,7 +252,7 @@ const StoreShell: React.FC = () => {
       <MobileBottomNav
         activePage={activePage}
         onNavigate={navigate}
-        onJumpCatalog={jumpToCatalog}
+        onOpenMenu={() => setMobileMenuOpen(true)}
       />
 
       <CartDrawer onCheckout={() => navigate('checkout')} />
@@ -215,12 +263,25 @@ const StoreShell: React.FC = () => {
         onOpenFull={(slug) => navigate('product', slug)}
       />
 
-      {/* Floating WhatsApp Concierge (positioned above mobile bottom nav / product bar) */}
+      {/* Back to Top Button */}
+      {showScrollTop && (
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Scroll to top"
+          className={`fixed left-3 sm:left-5 z-30 w-10 h-10 rounded-full lush-card text-rose-200 hover:text-white flex items-center justify-center shadow-xl active:scale-90 transition-transform cursor-pointer ${
+            activePage === 'product' ? 'bottom-34 md:bottom-5' : 'bottom-20 md:bottom-5'
+          }`}
+        >
+          <ArrowUp className="w-4 h-4" />
+        </button>
+      )}
+
+      {/* Floating WhatsApp Concierge */}
       <a
         href={buildWhatsAppOrderUrl('Assalam-o-Alaikum VelvetBox PK, I want to place a discreet COD order.')}
         target="_blank"
         rel="noreferrer"
-        title="Chat Discreetly on WhatsApp"
+        title="Chat on WhatsApp"
         className={`fixed right-3 sm:right-5 z-30 flex items-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-2xl shadow-emerald-950/80 transition-transform hover:scale-105 ${
           activePage === 'product' ? 'bottom-34 md:bottom-5' : 'bottom-20 md:bottom-5'
         }`}

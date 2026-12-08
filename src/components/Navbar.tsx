@@ -38,7 +38,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-1.5 min-w-0">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <span className="truncate">
-              <strong>Free Delivery on Cash</strong> • Plain Box • 50% Easypaisa Advance
+              <strong>Free Delivery on Cash</strong> • 100% Plain Box • All Pakistan
             </span>
           </div>
           <div className="hidden md:flex items-center gap-4 text-rose-200/80 shrink-0">

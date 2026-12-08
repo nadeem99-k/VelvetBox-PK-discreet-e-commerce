@@ -4,11 +4,7 @@ import { ChevronDown, MapPin, ShieldCheck, Smartphone, Truck } from 'lucide-reac
 const FAQS = [
   {
     q: 'How do I place an order?',
-    a: 'Step 1: Pick any product and tap "Order Now". Step 2: Enter your Name, Phone Number, City, and Address. Step 3: On the payment step, send 50% advance via Easypaisa (details appear after your address), upload your payment screenshot, and place your order.',
-  },
-  {
-    q: 'Why is 50% advance payment required first?',
-    a: 'It confirms genuine orders and prevents uncollected returns. Every item is hygiene-sealed in a plain private box and cannot be resold if refused at the doorstep. You pay the remaining 50% cash to the rider on delivery.',
+    a: 'Step 1: Pick any product and tap "Order Now". Step 2: Enter your Name, Phone Number, City, and Address and tap "Order Now". Step 3: Complete the quick payment confirmation step to finalize dispatch.',
   },
   {
     q: 'Are there any delivery charges in Pakistan?',
@@ -17,6 +13,10 @@ const FAQS = [
   {
     q: 'Will anyone know what is inside my parcel?',
     a: 'Never. Every order ships in a plain brown or black box with no product name or logo outside. The parcel slip only says "Personal Care / Home Item".',
+  },
+  {
+    q: 'Can I pick up my parcel from a courier office instead of home?',
+    a: 'Yes! Simply write "Courier Office Self-Collection" with your nearest branch name in the address field when filling out your order details.',
   },
 ];
 
@@ -43,11 +43,11 @@ export const DiscreetInfoStrip: React.FC = () => {
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-semibold text-white">
-                1. Enter Delivery Details
+                1. Pick Your Product
               </h3>
               <p className="text-xs text-zinc-400 leading-relaxed mt-1">
-                Pick your product with <strong>Free Delivery on Cash</strong> and fill in your
-                Name, Phone, City, and Address.
+                Browse our catalog and tap <strong>Order Now</strong> on any product with{' '}
+                <strong>Free Delivery on Cash</strong>.
               </p>
             </div>
           </div>
@@ -58,11 +58,11 @@ export const DiscreetInfoStrip: React.FC = () => {
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-semibold text-white">
-                2. Pay 50% Half Advance
+                2. Enter Order Details
               </h3>
               <p className="text-xs text-zinc-400 leading-relaxed mt-1">
-                On the payment step, send 50% via Easypaisa and upload your payment screenshot to
-                confirm your order.
+                Fill in your Name, Phone Number, City, and Address, then tap{' '}
+                <strong>Order Now</strong> to confirm.
               </p>
             </div>
           </div>
@@ -73,11 +73,11 @@ export const DiscreetInfoStrip: React.FC = () => {
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-semibold text-white">
-                3. Pay Remaining 50% Cash
+                3. Fast Private Delivery
               </h3>
               <p className="text-xs text-zinc-400 leading-relaxed mt-1">
-                Your plain private box ships with <strong>Rs. 0 delivery fee</strong>. Pay the
-                remaining 50% cash to the rider.
+                Your sealed plain box ships across Pakistan with{' '}
+                <strong>Rs. 0 delivery charges</strong>.
               </p>
             </div>
           </div>
@@ -95,7 +95,7 @@ export const DiscreetInfoStrip: React.FC = () => {
             Frequently Asked Questions
           </h3>
           <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-            Simple answers about Free Delivery, 50% advance payment, and private plain packaging.
+            Simple answers about Free Delivery, ordering steps, and private plain packaging.
           </p>
         </div>
 

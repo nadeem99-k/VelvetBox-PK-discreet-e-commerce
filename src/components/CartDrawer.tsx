@@ -39,9 +39,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
 
   if (!isCartOpen) return null;
 
-  const halfAdvance = Math.ceil(total * 0.5);
-  const remainingCod = total - halfAdvance;
-
   const handleApplyPromo = (e: React.FormEvent) => {
     e.preventDefault();
     const res = applyPromoCode(promoInput);
@@ -216,12 +213,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
                 <span>Total (PKR)</span>
                 <span>{formatPKR(total)}</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-[11px] text-amber-100 flex items-center justify-between gap-2">
-                <span>Half Payment (Easypaisa):</span>
-                <span className="font-bold text-amber-300">
-                  {formatPKR(halfAdvance)} Now + {formatPKR(remainingCod)} Cash on Delivery
-                </span>
-              </div>
             </div>
 
             <button
@@ -237,7 +228,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onCheckout }) => {
 
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-400">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>100% Plain Box • 50% Easypaisa + 50% Cash on Delivery</span>
+              <span>100% Plain Box • Free Delivery on Cash</span>
             </div>
           </div>
         )}

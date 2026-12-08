@@ -343,47 +343,22 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-5 animate-fade-up">
-      <div className="flex items-center justify-between gap-3">
-        <button
-          onClick={step === 2 ? () => setStep(1) : onBack}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm text-zinc-300 hover:text-white bg-white/5 px-4 py-2 rounded-full border border-white/10 cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>{step === 2 ? 'Edit Delivery Details' : 'Back to Store'}</span>
-        </button>
-
-        {/* Simple 2-Step Progress */}
-        <div className="flex items-center gap-2 text-xs font-semibold">
-          <span
-            className={`px-3 py-1 rounded-full border ${
-              step === 1
-                ? 'bg-rose-600 text-white border-rose-400'
-                : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
-            }`}
-          >
-            1. Details
-          </span>
-          <span className="text-zinc-600">→</span>
-          <span
-            className={`px-3 py-1 rounded-full border ${
-              step === 2
-                ? 'bg-rose-600 text-white border-rose-400'
-                : 'bg-white/5 text-zinc-400 border-white/10'
-            }`}
-          >
-            2. Half Payment
-          </span>
-        </div>
-      </div>
+      <button
+        onClick={step === 2 ? () => setStep(1) : onBack}
+        className="inline-flex items-center gap-2 text-xs sm:text-sm text-zinc-300 hover:text-white bg-white/5 px-4 py-2 rounded-full border border-white/10 cursor-pointer"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        <span>{step === 2 ? 'Edit Delivery Details' : 'Back to Store'}</span>
+      </button>
 
       <div>
         <h1 className="font-serif-display text-2xl sm:text-4xl font-bold text-white">
-          {step === 1 ? 'Step 1: Enter Your Delivery Details' : 'Step 2: Pay 50% Advance on Easypaisa'}
+          {step === 1 ? 'Order Details' : 'Confirm Order — 50% Advance Payment'}
         </h1>
         <p className="text-xs sm:text-sm text-zinc-400 mt-1">
           {step === 1
             ? 'Free Delivery on Cash across all Pakistan — 100% plain private box.'
-            : 'Send half payment to Easypaisa below and upload your screenshot to place the order.'}
+            : 'Send 50% advance via Easypaisa below and upload your screenshot to complete your order.'}
         </p>
       </div>
 
@@ -576,7 +551,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
                   type="submit"
                   className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xl shadow-rose-950/60 active:scale-[0.98] transition-transform cursor-pointer"
                 >
-                  <span>Continue to Half Payment</span>
+                  <span>Order Now</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -813,21 +788,27 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
               <span>Total Bill</span>
               <span>{formatPKR(grandTotal)}</span>
             </div>
-            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 space-y-1">
-              <div className="flex justify-between text-amber-200 font-semibold">
-                <span>50% Easypaisa Advance (Step 2):</span>
-                <span>{formatPKR(halfAdvance)}</span>
+            {step === 2 && (
+              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 space-y-1">
+                <div className="flex justify-between text-amber-200 font-semibold">
+                  <span>Pay Now (50% Easypaisa):</span>
+                  <span>{formatPKR(halfAdvance)}</span>
+                </div>
+                <div className="flex justify-between text-emerald-300 font-semibold">
+                  <span>Cash on Delivery (50%):</span>
+                  <span>{formatPKR(remainingCash)}</span>
+                </div>
               </div>
-              <div className="flex justify-between text-emerald-300 font-semibold">
-                <span>50% Cash on Delivery:</span>
-                <span>{formatPKR(remainingCash)}</span>
-              </div>
-            </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2 text-[11px] text-zinc-400 justify-center">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>100% Plain Private Box • Easypaisa: {EASYPAISA_ACCOUNT.number}</span>
+            <span>
+              {step === 2
+                ? `100% Plain Private Box • Easypaisa: ${EASYPAISA_ACCOUNT.number}`
+                : '100% Plain Private Box • Free Delivery on Cash'}
+            </span>
           </div>
         </div>
       </div>

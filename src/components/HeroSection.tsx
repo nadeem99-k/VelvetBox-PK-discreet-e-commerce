@@ -53,10 +53,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </h1>
 
           <p className="text-zinc-300 text-sm sm:text-lg max-w-2xl leading-relaxed">
-            Order online in 2 easy steps: Enter your address, pay{' '}
-            <strong className="text-amber-300">50% advance on Easypaisa</strong> &amp; upload
-            screenshot — pay remaining <strong className="text-emerald-300">50% cash to rider</strong>{' '}
-            when your plain box arrives!
+            Shop imported wellness &amp; intimate products with{' '}
+            <strong className="text-emerald-300">Free Cash on Delivery</strong> across all of
+            Pakistan. Every parcel ships fast in a{' '}
+            <strong className="text-white">100% plain private box</strong> with zero product names
+            outside.
           </p>
 
           <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
@@ -94,8 +95,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
             <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10">
               <Banknote className="w-4 h-4 text-amber-400 mb-1" />
-              <p className="text-xs font-semibold text-white">50% Half Advance</p>
-              <p className="text-[10px] sm:text-[11px] text-zinc-400">50% cash on delivery</p>
+              <p className="text-xs font-semibold text-white">Cash on Delivery</p>
+              <p className="text-[10px] sm:text-[11px] text-zinc-400">Easy &amp; fast checkout</p>
             </div>
             <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10">
               <Lock className="w-4 h-4 text-rose-400 mb-1" />
@@ -176,7 +177,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     </span>
                   </div>
                   <p className="text-[10px] sm:text-[11px] text-emerald-300">
-                    Free Delivery • 50% Advance COD
+                    Free Delivery on Cash • All Pakistan
                   </p>
                 </div>
                 <button

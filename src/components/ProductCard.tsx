@@ -118,8 +118,8 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(
                   </span>
                 )}
               </div>
-              <span className="text-[9px] sm:text-[10px] font-semibold text-amber-300">
-                50% COD
+              <span className="text-[9px] sm:text-[10px] font-semibold text-emerald-400">
+                COD Ready
               </span>
             </div>
 

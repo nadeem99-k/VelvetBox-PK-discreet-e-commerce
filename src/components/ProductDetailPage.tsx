@@ -74,11 +74,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   );
 
   const etaText = ['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi'].includes(selectedCity)
-    ? 'Same-day private rider or next-day TCS Discreet COD'
-    : '2–3 Working Days via TCS / Leopards Discreet COD';
-
-  const halfAdvance = Math.ceil((product.price * qty) * 0.5);
-  const halfCod = product.price * qty - halfAdvance;
+    ? 'Same-day or next-day Free Delivery on Cash'
+    : '2–3 Working Days Free Delivery on Cash';
 
   const waUrl = buildWhatsAppOrderUrl(
     `Assalam-o-Alaikum VelvetBox PK, I want to order "${product.title}" (${formatPKR(product.price)}) x${qty} to ${selectedCity}.`
@@ -180,11 +177,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               )}
             </div>
 
-            {/* 50% Advance COD Split Pill */}
-            <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-400/25 text-xs text-emerald-100">
+            <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-400/25 text-xs text-emerald-200">
               <span>
-                <strong>Free Delivery on Cash:</strong> Pay {formatPKR(halfAdvance)} on Easypaisa
-                + {formatPKR(halfCod)} cash on delivery
+                <strong>Free Delivery on Cash</strong> across all Pakistan • 100% Plain Box
               </span>
             </div>
           </div>
@@ -262,7 +257,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 }}
                 className="w-full sm:w-auto sm:flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-semibold text-sm shadow-lg shadow-rose-950/60 active:scale-95 transition-all cursor-pointer"
               >
-                Order (50% COD)
+                Order Now
               </button>
             </div>
 
@@ -281,7 +276,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           <div className="p-4 rounded-2xl bg-gradient-to-r from-rose-950/40 to-transparent border border-rose-500/20 space-y-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Our 100% Privacy &amp; 50/50 COD Guarantee</span>
+              <span>Our 100% Privacy &amp; Quality Guarantee</span>
             </div>
             <ul className="text-xs text-zinc-300 space-y-1.5">
               <li className="flex items-center gap-2">
@@ -290,7 +285,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>50% advance confirms genuine dispatch; remaining 50% paid cash to rider</span>
+                <span>Free Delivery on Cash across Lahore, Karachi, Islamabad &amp; 150+ cities</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
@@ -442,8 +437,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       {/* Sticky Mobile Purchase Bar */}
       <div className="md:hidden fixed bottom-16 inset-x-0 z-30 glass-panel border-t border-white/15 px-3 py-2.5 flex items-center justify-between gap-2.5">
         <div className="min-w-0">
-          <p className="text-[10px] text-amber-300 font-medium truncate">
-            Advance {formatPKR(halfAdvance)} + COD {formatPKR(halfCod)}
+          <p className="text-[10px] text-emerald-300 font-medium truncate">
+            Free Delivery on Cash
           </p>
           <p className="text-base font-bold text-white truncate">
             {formatPKR(product.price * qty)}
@@ -463,7 +458,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             }}
             className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 text-white text-xs font-semibold shadow-lg active:scale-95"
           >
-            Order COD
+            Order Now
           </button>
         </div>
       </div>

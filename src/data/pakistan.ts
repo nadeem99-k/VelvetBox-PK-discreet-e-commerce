@@ -64,6 +64,6 @@ export function formatPKR(amount: number): string {
 }
 
 export function buildWhatsAppOrderUrl(message: string): string {
-  const phone = '923422168420';
+  const phone = '923410720377';
   return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
 }

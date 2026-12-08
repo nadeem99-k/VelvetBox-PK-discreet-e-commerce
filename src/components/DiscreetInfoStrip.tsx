@@ -26,7 +26,7 @@ export const DiscreetInfoStrip: React.FC = () => {
   return (
     <section className="max-w-7xl mx-auto px-3 sm:px-6 py-8 sm:py-12 border-t border-white/5 space-y-8 sm:space-y-12">
       {/* Easy 3-Step Visual Guide */}
-      <div className="rounded-2xl sm:rounded-3xl bg-[#13101a] border border-white/10 p-4 sm:p-10">
+      <div className="rounded-2xl sm:rounded-3xl lush-card p-4 sm:p-10">
         <div className="max-w-2xl mb-5 sm:mb-8">
           <span className="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-emerald-400 font-semibold">
             Simple Checkout • Free Delivery
@@ -105,7 +105,7 @@ export const DiscreetInfoStrip: React.FC = () => {
             return (
               <div
                 key={faq.q}
-                className="rounded-2xl bg-[#13101a] border border-white/10 overflow-hidden"
+                className="rounded-2xl lush-card overflow-hidden"
               >
                 <button
                   onClick={() => setOpenIdx(isOpen ? null : idx)}

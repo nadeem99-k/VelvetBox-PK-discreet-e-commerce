@@ -149,8 +149,8 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
               }}
               className={`snap-start shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs font-medium border transition-all active:scale-95 cursor-pointer flex items-center gap-2 ${
                 active
-                  ? 'bg-gradient-to-r from-rose-600 to-rose-500 text-white border-rose-400/50 shadow-lg shadow-rose-950/50'
-                  : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/10'
+                  ? 'bg-gradient-to-r from-rose-600 via-pink-600 to-rose-500 text-white border-rose-300/50 shadow-lg shadow-rose-950/50'
+                  : 'bg-[#170f23] text-zinc-200 border-rose-200/10 hover:bg-[#231634]'
               }`}
             >
               <span>{cat.name}</span>

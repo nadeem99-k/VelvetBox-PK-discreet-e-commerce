@@ -2,11 +2,11 @@
 
 @layer base {
   :root {
-    --bg-obsidian: #09080c;
-    --surface-velvet: #121017;
-    --surface-card: #17141e;
-    --accent-rose: #e11d48;
-    --accent-champagne: #e8b4b8;
+    --bg-velvet: #0b0712;
+    --surface-plum: #150e20;
+    --surface-card: #1a1126;
+    --accent-rose: #f43f5e;
+    --accent-gold: #f5d0a9;
   }
 
   html {
@@ -16,8 +16,8 @@
 
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #09080c;
-    color: #f5eff0;
+    background-color: #0b0712;
+    color: #faf5f7;
     overflow-x: hidden;
     overscroll-behavior-y: none;
   }
@@ -50,11 +50,44 @@
   contain-intrinsic-size: 280px 330px;
 }
 
-/* Lightweight radial hero glow (no expensive GPU blur filter) */
+/* Lush velvet-plum + champagne-rose ambient hero background (zero GPU blur lag) */
 .hero-glow {
   background:
-    radial-gradient(600px circle at 12% 10%, rgba(225, 29, 72, 0.14), transparent 60%),
-    radial-gradient(500px circle at 88% 85%, rgba(126, 34, 206, 0.1), transparent 60%);
+    radial-gradient(680px circle at 12% 8%, rgba(244, 63, 94, 0.2), transparent 58%),
+    radial-gradient(560px circle at 88% 18%, rgba(217, 70, 239, 0.13), transparent 55%),
+    radial-gradient(520px circle at 60% 92%, rgba(245, 158, 11, 0.1), transparent 58%),
+    linear-gradient(180deg, #13091d 0%, #0b0712 100%);
+}
+
+/* Lush card surface */
+.lush-card {
+  background: linear-gradient(165deg, rgba(31, 20, 44, 0.92) 0%, rgba(18, 11, 27, 0.98) 100%);
+  border: 1px solid rgba(251, 182, 206, 0.12);
+}
+
+.lush-card:hover {
+  border-color: rgba(251, 113, 133, 0.42);
+}
+
+/* Smooth continuous ticker ("pati") animation */
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+  will-change: transform;
+}
+
+.ticker-wrap:hover .ticker-track {
+  animation-play-state: paused;
 }
 
 /* Smooth custom desktop scrollbar */
@@ -64,14 +97,14 @@
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #0d0b12;
+    background: #0e0916;
   }
   ::-webkit-scrollbar-thumb {
-    background: #2b2436;
+    background: #362047;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #e11d48;
+    background: #f43f5e;
   }
 }
 
@@ -130,20 +163,20 @@
 
 /* Solid translucent surface on mobile (zero scroll lag), glass blur on desktop */
 .glass-panel {
-  background: rgba(14, 12, 20, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 11, 27, 0.96);
+  border: 1px solid rgba(251, 182, 206, 0.1);
 }
 
 @media (min-width: 768px) {
   .glass-panel {
-    background: rgba(16, 13, 22, 0.82);
+    background: rgba(20, 12, 30, 0.85);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
 }
 
 .velvet-gradient-text {
-  background: linear-gradient(135deg, #fff5f5 0%, #f4b6c2 48%, #fb7185 100%);
+  background: linear-gradient(135deg, #fff7ed 0%, #f9c5b4 35%, #fb7185 70%, #f43f5e 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

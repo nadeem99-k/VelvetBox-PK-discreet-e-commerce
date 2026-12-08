@@ -91,22 +91,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* 4 Simple Pakistani Buyer Pillars */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1">
-            <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10">
+            <div className="p-3 rounded-2xl lush-card">
               <Truck className="w-4 h-4 text-emerald-400 mb-1" />
               <p className="text-xs font-semibold text-white">Free Delivery</p>
               <p className="text-[10px] sm:text-[11px] text-zinc-400">Rs. 0 charges all PK</p>
             </div>
-            <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10">
-              <Banknote className="w-4 h-4 text-amber-400 mb-1" />
+            <div className="p-3 rounded-2xl lush-card">
+              <Banknote className="w-4 h-4 text-amber-300 mb-1" />
               <p className="text-xs font-semibold text-white">Cash on Delivery</p>
               <p className="text-[10px] sm:text-[11px] text-zinc-400">Easy &amp; fast checkout</p>
             </div>
-            <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10">
+            <div className="p-3 rounded-2xl lush-card">
               <Lock className="w-4 h-4 text-rose-400 mb-1" />
               <p className="text-xs font-semibold text-white">Plain Private Box</p>
               <p className="text-[10px] sm:text-[11px] text-zinc-400">No product name outside</p>
             </div>
-            <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10">
+            <div className="p-3 rounded-2xl lush-card">
               <ShieldCheck className="w-4 h-4 text-sky-400 mb-1" />
               <p className="text-xs font-semibold text-white">24–72 Hr Shipping</p>
               <p className="text-[10px] sm:text-[11px] text-zinc-400">All 150+ PK cities</p>
@@ -130,9 +130,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {/* Right Featured Showcase Card */}
         <div className="lg:col-span-5 animate-fade-up">
-          <div className="relative rounded-3xl p-3.5 sm:p-5 bg-[#13101a] border border-white/10 shadow-2xl">
+          <div className="relative rounded-3xl p-3.5 sm:p-5 lush-card shadow-2xl shadow-rose-950/40">
             <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-              <span className="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-[10px] sm:text-[11px] font-semibold text-rose-200">
+              <span className="px-3 py-1 rounded-full bg-gradient-to-r from-rose-500/25 to-amber-500/20 border border-rose-300/35 text-[10px] sm:text-[11px] font-semibold text-amber-200">
                 Top Selling in Pakistan
               </span>
               <span className="text-[11px] sm:text-xs text-emerald-400 font-semibold">
@@ -142,7 +142,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             <div
               onClick={() => onOpenProduct(featuredProduct.slug)}
-              className="relative aspect-[16/10] sm:aspect-[4/3] rounded-2xl overflow-hidden bg-[#1a1624] cursor-pointer group"
+              className="relative aspect-[16/10] sm:aspect-[4/3] rounded-2xl overflow-hidden bg-[#1e122b] cursor-pointer group"
             >
               <img
                 src={featuredProduct.image}
@@ -185,7 +185,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </div>
                 <button
                   onClick={() => addToCart(featuredProduct)}
-                  className="px-4 py-2.5 rounded-xl bg-white text-black hover:bg-rose-100 font-semibold text-xs sm:text-sm active:scale-95 transition-transform cursor-pointer shrink-0"
+                  className="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-lg shadow-rose-950/50 active:scale-95 transition-transform cursor-pointer shrink-0"
                 >
                   Order Now
                 </button>

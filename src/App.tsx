@@ -87,10 +87,15 @@ const StoreShell: React.FC = () => {
     [wishlist]
   );
 
-  const featuredProduct = ALL_PRODUCTS[3] || ALL_PRODUCTS[0];
+  const featuredProduct =
+    ALL_PRODUCTS.find(
+      (p) => p.category === 'Full-Body Dolls' && p.title.toLowerCase().includes('life size')
+    ) ||
+    ALL_PRODUCTS.find((p) => p.category === 'Full-Body Dolls') ||
+    ALL_PRODUCTS[0];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#09080c] text-[#f5eff0] pb-16 md:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#0b0712] text-[#faf5f7] pb-16 md:pb-0">
       <AgeGateModal />
 
       <Navbar

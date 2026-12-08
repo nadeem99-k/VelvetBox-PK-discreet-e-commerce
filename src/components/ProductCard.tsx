@@ -16,9 +16,9 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(
     const isSaved = wishlist.includes(product.id);
 
     return (
-      <article className="card-perf group flex flex-col rounded-2xl bg-[#13101a] border border-white/10 hover:border-rose-500/40 overflow-hidden transition-transform duration-200 active:scale-[0.98]">
+      <article className="card-perf group flex flex-col rounded-2xl lush-card overflow-hidden transition-transform duration-200 active:scale-[0.98] shadow-lg shadow-black/30">
         {/* Image Box */}
-        <div className="relative aspect-[4/3] bg-[#1a1624] overflow-hidden">
+        <div className="relative aspect-[4/3] bg-[#1e122b] overflow-hidden">
           <img
             src={product.image}
             alt={product.title}
@@ -125,7 +125,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(
 
             <button
               onClick={() => addToCart(product)}
-              className="w-full py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-rose-600/90 to-rose-500/90 hover:from-rose-600 hover:to-rose-500 text-white text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
+              className="w-full py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-rose-600 via-pink-600 to-rose-500 hover:brightness-110 text-white text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-rose-950/40 active:scale-95 transition-transform cursor-pointer"
             >
               <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
               <span>Order Now</span>

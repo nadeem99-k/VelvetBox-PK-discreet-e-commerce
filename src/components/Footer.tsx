@@ -10,12 +10,12 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectCategory }) => {
   const categories = [
+    'Delay Pills',
+    'Delay Spray',
+    'Royal Honey',
+    'Perfumes',
     'Full-Body Dolls',
-    'Torso & Curves',
     'Realistic Silicone & TPE',
-    'Vibrating & Interactive',
-    'Pocket & Travel',
-    'Specialty Collection',
   ];
 
   return (

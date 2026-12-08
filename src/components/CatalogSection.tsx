@@ -14,7 +14,7 @@ interface CatalogSectionProps {
 }
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating' | 'discount';
-type PriceBucket = 'all' | 'under-2500' | '2500-5500' | '5500-9000';
+type PriceBucket = 'all' | 'under-1500' | '1500-3000' | '3000-6000' | '6000-9000';
 
 export const CatalogSection: React.FC<CatalogSectionProps> = ({
   products,
@@ -27,7 +27,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
 }) => {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [priceBucket, setPriceBucket] = useState<PriceBucket>('all');
-  const [visibleCount, setVisibleCount] = useState(12);
+  const [visibleCount, setVisibleCount] = useState(24);
 
   const categories = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -46,9 +46,10 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
     const q = searchQuery.trim().toLowerCase();
     let list = products.filter((p) => {
       if (selectedCategory !== 'All' && p.category !== selectedCategory) return false;
-      if (priceBucket === 'under-2500' && p.price >= 2500) return false;
-      if (priceBucket === '2500-5500' && (p.price < 2500 || p.price > 5500)) return false;
-      if (priceBucket === '5500-9000' && p.price <= 5500) return false;
+      if (priceBucket === 'under-1500' && p.price >= 1500) return false;
+      if (priceBucket === '1500-3000' && (p.price < 1500 || p.price > 3000)) return false;
+      if (priceBucket === '3000-6000' && (p.price < 3000 || p.price > 6000)) return false;
+      if (priceBucket === '6000-9000' && p.price <= 6000) return false;
       if (q) {
         const hay = `${p.title} ${p.category} ${p.slug}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -110,10 +111,11 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
               }}
               className="w-full bg-transparent text-xs text-zinc-200 outline-none cursor-pointer"
             >
-              <option value="all" className="bg-[#14111b]">All Prices (1k–9k)</option>
-              <option value="under-2500" className="bg-[#14111b]">Under Rs. 2,500</option>
-              <option value="2500-5500" className="bg-[#14111b]">Rs. 2,500 – 5,500</option>
-              <option value="5500-9000" className="bg-[#14111b]">Rs. 5,500 – 9,000</option>
+              <option value="all" className="bg-[#14111b]">All Prices (Rs. 999–8,799)</option>
+              <option value="under-1500" className="bg-[#14111b]">Under Rs. 1,500</option>
+              <option value="1500-3000" className="bg-[#14111b]">Rs. 1,500 – 3,000</option>
+              <option value="3000-6000" className="bg-[#14111b]">Rs. 3,000 – 6,000</option>
+              <option value="6000-9000" className="bg-[#14111b]">Rs. 6,000 – 9,000</option>
             </select>
           </div>
 

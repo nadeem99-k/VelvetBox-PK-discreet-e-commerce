@@ -89,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onSearchChange(e.target.value);
                 if (activePage !== 'home') onNavigate('home');
               }}
-              placeholder="Search 183+ products (Silicone, Torso, Vibrating, 5.2FT)..."
+              placeholder="Search Delay Pills, Sprays, Royal Honey, Perfumes, Dolls..."
               className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/10 border border-white/10 focus:border-rose-400/50 rounded-full pl-10 pr-9 py-2 text-sm text-white placeholder:text-zinc-500 outline-none transition-all"
             />
             {searchQuery && (
@@ -184,7 +184,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onSearchChange(e.target.value);
                 if (activePage !== 'home') onNavigate('home');
               }}
-              placeholder="Search 183+ products..."
+              placeholder="Search Pills, Sprays, Honey, Perfumes, Dolls..."
               className="w-full bg-white/[0.06] border border-white/10 focus:border-rose-400/50 rounded-full pl-10 pr-9 py-2 text-base sm:text-sm text-white placeholder:text-zinc-500 outline-none"
             />
             {searchQuery && (

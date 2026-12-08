@@ -13,21 +13,24 @@ import { useStore } from '../context/StoreContext';
 
 interface HeroSectionProps {
   featuredProduct: Product;
+  totalCount: number;
   onExploreCatalog: () => void;
   onSelectCategory: (cat: string) => void;
   onOpenProduct: (slug: string) => void;
 }
 
 const QUICK_COLLECTIONS = [
-  { label: 'Full-Body Dolls', tag: '52 Items' },
-  { label: 'Realistic Silicone & TPE', tag: '43 Items' },
-  { label: 'Torso & Curves', tag: '38 Items' },
-  { label: 'Pocket & Travel', tag: '20 Items' },
-  { label: 'Vibrating & Interactive', tag: '12 Items' },
+  { label: 'Delay Pills', tag: 'From Rs. 999' },
+  { label: 'Delay Spray', tag: 'From Rs. 999' },
+  { label: 'Royal Honey', tag: 'From Rs. 1,099' },
+  { label: 'Perfumes', tag: 'From Rs. 1,199' },
+  { label: 'Full-Body Dolls', tag: 'From Rs. 5,499' },
+  { label: 'Vibrating & Interactive', tag: 'Popular' },
 ];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   featuredProduct,
+  totalCount,
   onExploreCatalog,
   onSelectCategory,
   onOpenProduct,
@@ -41,7 +44,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="lg:col-span-7 space-y-4 sm:space-y-5 animate-fade-up">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-[11px] sm:text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span>Free Cash Delivery All Pakistan • Prices Rs. 1,299 – 8,799</span>
+            <span>Free Cash Delivery All Pakistan • Prices Rs. 999 – 8,799</span>
           </div>
 
           <h1 className="font-serif-display text-[2.1rem] sm:text-5xl lg:text-6xl font-bold leading-[1.06] tracking-tight text-white">
@@ -65,23 +68,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onClick={onExploreCatalog}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-semibold text-sm shadow-xl shadow-rose-950/60 transition-transform active:scale-[0.98] cursor-pointer"
             >
-              <span>Shop All 183 Products</span>
+              <span>Shop All {totalCount} Products</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
             <div className="grid grid-cols-2 sm:flex gap-2.5">
               <button
-                onClick={() => onSelectCategory('Full-Body Dolls')}
+                onClick={() => onSelectCategory('Delay Pills')}
                 className="px-4 py-3 sm:py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 font-medium text-xs sm:text-sm active:scale-[0.98] cursor-pointer text-center"
               >
-                Full-Body Dolls
+                Pills &amp; Sprays
               </button>
 
               <button
-                onClick={() => onSelectCategory('Vibrating & Interactive')}
+                onClick={() => onSelectCategory('Perfumes')}
                 className="px-4 py-3 sm:py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 font-medium text-xs sm:text-sm active:scale-[0.98] cursor-pointer text-center"
               >
-                Vibrating Toys
+                Perfumes &amp; Honey
               </button>
             </div>
           </div>

@@ -105,6 +105,7 @@ const StoreShell: React.FC = () => {
           <>
             <HeroSection
               featuredProduct={featuredProduct}
+              totalCount={ALL_PRODUCTS.length}
               onExploreCatalog={jumpToCatalog}
               onSelectCategory={(cat) => {
                 setSelectedCategory(cat);
@@ -171,7 +172,7 @@ const StoreShell: React.FC = () => {
                   onClick={() => navigate('home')}
                   className="px-6 py-3 rounded-full bg-rose-600 text-white text-xs font-semibold cursor-pointer"
                 >
-                  Explore 183 Products
+                  Explore All {ALL_PRODUCTS.length} Products
                 </button>
               </div>
             ) : (

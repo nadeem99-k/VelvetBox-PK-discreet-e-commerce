@@ -7,15 +7,22 @@ import { useStore } from '../context/StoreContext';
 interface FlashDealsStripProps {
   products: Product[];
   onOpenProduct: (slug: string) => void;
+  onGoCheckout: () => void;
 }
 
-export const FlashDealsStrip: React.FC<FlashDealsStripProps> = ({ products, onOpenProduct }) => {
+export const FlashDealsStrip: React.FC<FlashDealsStripProps> = ({
+  products,
+  onOpenProduct,
+  onGoCheckout,
+}) => {
   const { discreetMode, addToCart } = useStore();
 
   const deals = useMemo(() => {
     const picked: Product[] = [];
     const seenCats = new Set<string>();
-    const sorted = [...products].sort((a, b) => b.discountPercent - a.discountPercent);
+    const sorted = [...products]
+      .filter((p) => p.inStock !== false)
+      .sort((a, b) => b.discountPercent - a.discountPercent);
     for (const p of sorted) {
       if (!seenCats.has(p.category)) {
         seenCats.add(p.category);
@@ -94,7 +101,10 @@ export const FlashDealsStrip: React.FC<FlashDealsStripProps> = ({ products, onOp
                 </span>
               </div>
               <button
-                onClick={() => addToCart(item)}
+                onClick={() => {
+                  addToCart(item);
+                  onGoCheckout();
+                }}
                 className="w-full py-2 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:brightness-110 text-white text-[11px] font-semibold flex items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
               >
                 <ShoppingBag className="w-3 h-3" />

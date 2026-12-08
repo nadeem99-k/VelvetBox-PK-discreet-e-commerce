@@ -18,7 +18,7 @@ interface TrackOrderPageProps {
 
 export const TrackOrderPage: React.FC<TrackOrderPageProps> = ({ initialQuery = '' }) => {
   const { localOrders } = useStore();
-  const [query, setQuery] = useState(initialQuery || 'VBP-2026-8412');
+  const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<OrderRecord[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -70,7 +70,7 @@ export const TrackOrderPage: React.FC<TrackOrderPageProps> = ({ initialQuery = '
           Track Your Pakistan Order
         </h1>
         <p className="text-xs sm:text-sm text-zinc-400">
-          Enter your Tracking ID (e.g. <code className="text-rose-300">VBP-2026-8412</code>) or
+          Enter your Tracking ID (e.g. <code className="text-rose-300">VBP-2026-XXXX</code>) or
           mobile number.
         </p>
       </div>
@@ -100,6 +100,24 @@ export const TrackOrderPage: React.FC<TrackOrderPageProps> = ({ initialQuery = '
           {loading ? '...' : 'Track'}
         </button>
       </form>
+
+      {localOrders.length > 0 && (
+        <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span className="text-zinc-400">Your recent orders:</span>
+          {localOrders.slice(0, 4).map((o) => (
+            <button
+              key={o.trackingId}
+              onClick={() => {
+                setQuery(o.trackingId);
+                searchOrder(o.trackingId);
+              }}
+              className="px-3 py-1 rounded-full bg-white/5 hover:bg-rose-500/20 border border-white/10 text-rose-200 font-mono cursor-pointer"
+            >
+              {o.trackingId}
+            </button>
+          ))}
+        </div>
+      )}
 
       {error && (
         <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-xs sm:text-sm text-center">
@@ -135,7 +153,13 @@ export const TrackOrderPage: React.FC<TrackOrderPageProps> = ({ initialQuery = '
                   >
                     Advance: {order.paymentStatus || 'Pending Verification'}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-200 text-[11px] font-semibold">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-semibold ${
+                      order.status === 'Cancelled'
+                        ? 'bg-rose-500/20 border-rose-400/40 text-rose-200'
+                        : 'bg-rose-500/15 border-rose-400/30 text-rose-200'
+                    }`}
+                  >
                     <Truck className="w-3.5 h-3.5" />
                     <span>{order.status}</span>
                   </span>

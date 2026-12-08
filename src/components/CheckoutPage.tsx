@@ -10,27 +10,32 @@ import {
   Lock,
   MapPin,
   MessageCircle,
+  Minus,
   Package,
+  Plus,
   Printer,
   ShieldCheck,
   Smartphone,
+  Tag,
+  Trash2,
   Truck,
   Upload,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
   buildWhatsAppOrderUrl,
-  EASYPAISA_ACCOUNT,
   formatPKR,
   PACKAGING_OPTIONS,
   PAKISTAN_PROVINCES,
   SINGLE_DELIVERY_OPTION,
 } from '../data/pakistan';
 import { OrderRecord } from '../types';
+import { CustomerAuthCard } from './CustomerAuthCard';
 
 interface CheckoutPageProps {
   onBack: () => void;
   onTrackOrder: (trackingId: string) => void;
+  onOpenProfile?: () => void;
 }
 
 async function compressImageToDataUrl(file: File): Promise<string> {
@@ -62,29 +67,57 @@ async function compressImageToDataUrl(file: File): Promise<string> {
   });
 }
 
-export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder }) => {
+export const CheckoutPage: React.FC<CheckoutPageProps> = ({
+  onBack,
+  onTrackOrder,
+  onOpenProfile,
+}) => {
   const {
     cart,
     subtotal,
     discountAmount,
     promoCode,
+    applyPromoCode,
+    clearPromoCode,
+    updateQuantity,
+    removeFromCart,
     clearCart,
     saveLocalOrder,
     notify,
     discreetMode,
+    settings,
+    currentUser,
+    userToken,
+    refreshCurrentUser,
   } = useStore();
 
+  const easypaisa = settings.easypaisa;
+  const advancePercent = Math.max(10, Math.min(100, Number(settings.advancePercent) || 50));
   const provinces = Object.keys(PAKISTAN_PROVINCES);
-  const [step, setStep] = useState<1 | 2>(1);
-  const [province, setProvince] = useState(provinces[0]);
-  const [city, setCity] = useState(PAKISTAN_PROVINCES[provinces[0]][0]);
-  const [customCity, setCustomCity] = useState('');
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
+  const [step, setStep] = useState<'details' | 'auth' | 'payment'>('details');
+  const [province, setProvince] = useState(() => currentUser?.province || provinces[0]);
+  const [city, setCity] = useState(() => {
+    const prov = currentUser?.province || provinces[0];
+    const list = PAKISTAN_PROVINCES[prov] || [];
+    if (currentUser?.city && list.includes(currentUser.city)) return currentUser.city;
+    if (currentUser?.city) return 'Other';
+    return list[0] || 'Lahore';
+  });
+  const [customCity, setCustomCity] = useState(() => {
+    const prov = currentUser?.province || provinces[0];
+    const list = PAKISTAN_PROVINCES[prov] || [];
+    return currentUser?.city && !list.includes(currentUser.city) ? currentUser.city : '';
+  });
+  const [name, setName] = useState(() => currentUser?.name || '');
+  const [phone, setPhone] = useState(() => currentUser?.phone || '');
+  const [address, setAddress] = useState(() => currentUser?.address || '');
   const [notes, setNotes] = useState('');
-  const [packaging, setPackaging] = useState(PACKAGING_OPTIONS[0]);
+  const [packaging, setPackaging] = useState(
+    () => currentUser?.preferredPackaging || PACKAGING_OPTIONS[0]
+  );
   const [paymentRef, setPaymentRef] = useState('');
+  const [promoInput, setPromoInput] = useState('');
+  const [promoMsg, setPromoMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [screenshotData, setScreenshotData] = useState<string>('');
   const [screenshotName, setScreenshotName] = useState<string>('');
   const [copied, setCopied] = useState(false);
@@ -94,8 +127,15 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const grandTotal = Math.max(0, subtotal - discountAmount);
-  const halfAdvance = Math.ceil(grandTotal * 0.5);
+  const halfAdvance = Math.ceil((grandTotal * advancePercent) / 100);
   const remainingCash = grandTotal - halfAdvance;
+
+  const handleApplyPromo = (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = applyPromoCode(promoInput);
+    setPromoMsg({ ok: res.ok, text: res.message });
+    if (res.ok) setPromoInput('');
+  };
 
   const handleProvinceChange = (nextProv: string) => {
     setProvince(nextProv);
@@ -104,9 +144,9 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
   };
 
   const copyEasypaisa = () => {
-    navigator.clipboard?.writeText(EASYPAISA_ACCOUNT.number);
+    navigator.clipboard?.writeText(easypaisa.number);
     setCopied(true);
-    notify(`Copied Easypaisa number ${EASYPAISA_ACCOUNT.number} (${EASYPAISA_ACCOUNT.title})`, 'emerald');
+    notify(`Copied ${easypaisa.service} number ${easypaisa.number} (${easypaisa.title})`, 'emerald');
     setTimeout(() => setCopied(false), 2500);
   };
 
@@ -122,7 +162,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
       notify('Please enter a valid Pakistani mobile number (e.g. 0300-1234567).', 'amber');
       return;
     }
-    setStep(2);
+    if (!userToken || !currentUser) {
+      setStep('auth');
+    } else {
+      setStep('payment');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -146,6 +190,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cart.length === 0) return;
+    if (!userToken) {
+      notify('Please sign up or log in first to place your order.', 'amber');
+      setStep('auth');
+      return;
+    }
     if (!screenshotData) {
       notify('Please upload your Easypaisa 50% payment screenshot first.', 'amber');
       return;
@@ -164,13 +213,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
         address: address.trim(),
       },
       delivery: {
-        courier: SINGLE_DELIVERY_OPTION.name,
+        courier: settings.freeDeliveryLabel || SINGLE_DELIVERY_OPTION.name,
         packaging,
         slipLabel: 'Personal Care / Home Item',
         fee: 0,
       },
-      paymentMethod: 'Free Delivery on Cash (50% Easypaisa Advance + 50% Cash on Delivery)',
-      advanceChannel: `Easypaisa (${EASYPAISA_ACCOUNT.number} - ${EASYPAISA_ACCOUNT.title})`,
+      paymentMethod: `Free Delivery on Cash (${advancePercent}% ${easypaisa.service} Advance + ${100 - advancePercent}% Cash on Delivery)`,
+      advanceChannel: `${easypaisa.service} (${easypaisa.number} - ${easypaisa.title})`,
       paymentReference: paymentRef.trim(),
       paymentScreenshot: screenshotData,
       promoCode,
@@ -191,52 +240,39 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
     try {
       const res = await fetch('/api/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${userToken}`,
+        },
         body: JSON.stringify(payload),
       });
+      if (res.status === 401) {
+        notify('Please log in or sign up to complete your order.', 'amber');
+        setStep('auth');
+        setSubmitting(false);
+        return;
+      }
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        if (res.status === 400 && errData.error) {
-          notify(errData.error, 'amber');
-          setSubmitting(false);
-          return;
-        }
-        throw new Error('API fallback');
+        notify(errData.error || 'Could not place order. Please try again.', 'amber');
+        setSubmitting(false);
+        return;
       }
       const order: OrderRecord = await res.json();
       saveLocalOrder(order);
       clearCart();
+      refreshCurrentUser();
       setConfirmedOrder(order);
       notify(`Order ${order.trackingId} placed!`, 'emerald');
     } catch {
-      const now = new Date().toISOString();
-      const fallbackOrder: OrderRecord = {
-        ...payload,
-        trackingId: `VBP-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-        createdAt: now,
-        status: 'Order Placed',
-        paymentStatus: 'Pending Verification',
-        advanceAmount: halfAdvance,
-        codRemainingAmount: remainingCash,
-        timeline: [
-          {
-            status: 'Order Placed',
-            timestamp: now,
-            note: `Easypaisa 50% screenshot attached (${EASYPAISA_ACCOUNT.title} - ${EASYPAISA_ACCOUNT.number}).`,
-          },
-        ],
-      };
-      saveLocalOrder(fallbackOrder);
-      clearCart();
-      setConfirmedOrder(fallbackOrder);
-      notify(`Order ${fallbackOrder.trackingId} placed!`, 'emerald');
+      notify('Could not reach server to place your order. Please try again.', 'amber');
     } finally {
       setSubmitting(false);
     }
   };
 
   if (confirmedOrder) {
-    const waText = `Assalam-o-Alaikum VelvetBox PK! My order ${confirmedOrder.trackingId} is placed for ${confirmedOrder.customer.city}. Total: ${formatPKR(confirmedOrder.total)} | 50% Easypaisa Advance Sent (${formatPKR(confirmedOrder.advanceAmount)}) to ${EASYPAISA_ACCOUNT.number} (${EASYPAISA_ACCOUNT.title}) | Remaining Cash on Delivery: ${formatPKR(confirmedOrder.codRemainingAmount)}.`;
+    const waText = `Assalam-o-Alaikum ${settings.storeName}! My order ${confirmedOrder.trackingId} is placed for ${confirmedOrder.customer.city}. Total: ${formatPKR(confirmedOrder.total)} | ${advancePercent}% ${easypaisa.service} Advance Sent (${formatPKR(confirmedOrder.advanceAmount)}) to ${easypaisa.number} (${easypaisa.title}) | Remaining Cash on Delivery: ${formatPKR(confirmedOrder.codRemainingAmount)}.`;
 
     return (
       <div className="max-w-3xl mx-auto px-3 sm:px-6 py-8 sm:py-12 animate-fade-up">
@@ -271,11 +307,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
               <p className="text-lg font-bold text-white mt-0.5">{formatPKR(confirmedOrder.total)}</p>
             </div>
             <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30">
-              <p className="text-amber-200">50% Easypaisa Sent</p>
+              <p className="text-amber-200">{advancePercent}% {easypaisa.service} Sent</p>
               <p className="text-lg font-bold text-amber-300 mt-0.5">
                 {formatPKR(confirmedOrder.advanceAmount)}
               </p>
-              <p className="text-[11px] text-amber-200/80">To {EASYPAISA_ACCOUNT.title}</p>
+              <p className="text-[11px] text-amber-200/80">To {easypaisa.title} ({easypaisa.number})</p>
             </div>
             <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/30">
               <p className="text-emerald-200">Remaining Cash on Delivery</p>
@@ -283,6 +319,44 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
                 {formatPKR(confirmedOrder.codRemainingAmount)}
               </p>
               <p className="text-[11px] text-emerald-200/80">Pay rider on delivery</p>
+            </div>
+          </div>
+
+          {/* Ordered Products & Address Summary */}
+          <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 text-left space-y-3 text-xs">
+            <div className="space-y-2">
+              <p className="text-zinc-400 font-semibold uppercase tracking-wider text-[10px]">
+                Ordered Product(s)
+              </p>
+              {confirmedOrder.items.map((item) => (
+                <div key={item.id} className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-10 h-10 rounded-lg object-cover shrink-0"
+                    />
+                    <span className="text-white font-medium truncate">
+                      {item.quantity}x {item.title}
+                    </span>
+                  </div>
+                  <span className="text-zinc-200 font-semibold shrink-0">
+                    {formatPKR(item.price * item.quantity)}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="pt-2.5 border-t border-white/10">
+              <p className="text-zinc-400 font-semibold uppercase tracking-wider text-[10px]">
+                Delivery Address
+              </p>
+              <p className="text-white font-medium mt-0.5">
+                {confirmedOrder.customer.name} • {confirmedOrder.customer.phone}
+              </p>
+              <p className="text-zinc-300">
+                {confirmedOrder.customer.address}, {confirmedOrder.customer.city},{' '}
+                {confirmedOrder.customer.province}
+              </p>
             </div>
           </div>
 
@@ -304,8 +378,16 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
             >
               Track Order Live
             </button>
+            {onOpenProfile && (
+              <button
+                onClick={onOpenProfile}
+                className="w-full sm:w-auto px-6 py-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-semibold cursor-pointer"
+              >
+                View My Profile
+              </button>
+            )}
             <a
-              href={buildWhatsAppOrderUrl(waText)}
+              href={buildWhatsAppOrderUrl(waText, settings.whatsappNumber)}
               target="_blank"
               rel="noreferrer"
               className="w-full sm:w-auto px-6 py-3 rounded-full bg-emerald-600/20 border border-emerald-500/30 text-emerald-300 text-sm font-semibold inline-flex items-center justify-center gap-2"
@@ -344,23 +426,70 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-5 animate-fade-up">
       <button
-        onClick={step === 2 ? () => setStep(1) : onBack}
+        onClick={step !== 'details' ? () => setStep('details') : onBack}
         className="inline-flex items-center gap-2 text-xs sm:text-sm text-zinc-300 hover:text-white bg-white/5 px-4 py-2 rounded-full border border-white/10 cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span>{step === 2 ? 'Edit Delivery Details' : 'Back to Store'}</span>
+        <span>{step !== 'details' ? 'Edit Delivery Details' : 'Back to Store'}</span>
       </button>
 
       <div>
+        <div className="flex flex-wrap items-center gap-2 mb-3 text-[11px] font-semibold">
+          <span
+            className={`px-3 py-1 rounded-full border ${
+              step === 'details'
+                ? 'bg-rose-600 text-white border-rose-400'
+                : 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
+            }`}
+          >
+            1. Order Form {step !== 'details' && '✓'}
+          </span>
+          <span className="text-zinc-600">→</span>
+          <span
+            className={`px-3 py-1 rounded-full border ${
+              step === 'auth'
+                ? 'bg-rose-600 text-white border-rose-400'
+                : step === 'payment' || currentUser
+                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
+                : 'bg-white/5 text-zinc-400 border-white/10'
+            }`}
+          >
+            2. Login / Sign Up {(step === 'payment' || Boolean(currentUser)) && '✓'}
+          </span>
+          <span className="text-zinc-600">→</span>
+          <span
+            className={`px-3 py-1 rounded-full border ${
+              step === 'payment'
+                ? 'bg-rose-600 text-white border-rose-400'
+                : 'bg-white/5 text-zinc-400 border-white/10'
+            }`}
+          >
+            3. Order Summary &amp; {advancePercent}% Pay
+          </span>
+        </div>
+
         <h1 className="font-serif-display text-2xl sm:text-4xl font-bold text-white">
-          {step === 1 ? 'Order Details' : 'Confirm Order — 50% Advance Payment'}
+          {step === 'details'
+            ? 'Order Details'
+            : step === 'auth'
+            ? 'Sign Up or Log In to Continue'
+            : `Order Ready — Review & Pay ${advancePercent}% Advance`}
         </h1>
         <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-          {step === 1
+          {step === 'details'
             ? 'Free Delivery on Cash across all Pakistan — 100% plain private box.'
-            : 'Send 50% advance via Easypaisa below and upload your screenshot to complete your order.'}
+            : step === 'auth'
+            ? 'Your delivery details are saved! Create an account or log in to see your order summary & pay 50% advance.'
+            : `Review your product, price & delivery address below, then send ${advancePercent}% advance to ${easypaisa.service} (${easypaisa.number}).`}
         </p>
       </div>
+
+      {settings.checkoutPaused && (
+        <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-xs text-amber-100">
+          {settings.maintenanceMessage ||
+            'Checkout is temporarily paused by Admin. Please contact WhatsApp concierge for assistance.'}
+        </div>
+      )}
 
       {/* Mobile Collapsible Summary */}
       <div className="lg:hidden rounded-2xl bg-[#13101a] border border-white/10 overflow-hidden">
@@ -383,17 +512,54 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
           </span>
         </button>
         {mobileSummaryOpen && (
-          <div className="px-4 pb-4 pt-2 border-t border-white/10 space-y-2 text-xs">
+          <div className="px-4 pb-4 pt-2 border-t border-white/10 space-y-2.5 text-xs">
             {cart.map(({ product, quantity }) => (
-              <div key={product.id} className="flex justify-between text-zinc-300">
-                <span className="truncate pr-3">
+              <div key={product.id} className="flex items-center justify-between gap-2 text-zinc-300">
+                <span className="truncate flex-1">
                   {quantity}x {discreetMode ? `Private Item #${product.id}` : product.title}
                 </span>
-                <span className="font-semibold text-white shrink-0">
-                  {formatPKR(product.price * quantity)}
-                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(product.id, quantity - 1)}
+                    className="w-6 h-6 rounded bg-white/10 flex items-center justify-center"
+                  >
+                    <Minus className="w-3 h-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(product.id, quantity + 1)}
+                    className="w-6 h-6 rounded bg-white/10 flex items-center justify-center"
+                  >
+                    <Plus className="w-3 h-3" />
+                  </button>
+                  <span className="font-semibold text-white ml-1">
+                    {formatPKR(product.price * quantity)}
+                  </span>
+                </div>
               </div>
             ))}
+            <form onSubmit={handleApplyPromo} className="flex gap-2 pt-1">
+              <input
+                type="text"
+                value={promoInput}
+                onChange={(e) => setPromoInput(e.target.value)}
+                placeholder="Promo code (e.g. VELVET10)"
+                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-white outline-none"
+              />
+              <button
+                type="submit"
+                className="px-3 py-1.5 rounded-xl bg-white/10 text-white font-semibold"
+              >
+                Apply
+              </button>
+            </form>
+            {promoCode && (
+              <div className="flex justify-between text-emerald-400">
+                <span>Promo ({promoCode})</span>
+                <span>-{formatPKR(discountAmount)}</span>
+              </div>
+            )}
             <div className="pt-2 border-t border-white/10 flex justify-between text-emerald-400 font-semibold">
               <span>Delivery Charges:</span>
               <span>FREE (Rs. 0)</span>
@@ -405,7 +571,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
       <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         {/* Left Main Area */}
         <div className="lg:col-span-7">
-          {step === 1 ? (
+          {step === 'details' ? (
             <form onSubmit={goToPaymentStep} className="space-y-5">
               {/* Single Delivery Option Badge */}
               <div className="p-4 sm:p-5 rounded-3xl bg-emerald-500/10 border border-emerald-400/30 flex items-start justify-between gap-3">
@@ -414,8 +580,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
                     <Truck className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-white">{SINGLE_DELIVERY_OPTION.name}</p>
-                    <p className="text-xs text-emerald-200/90 mt-0.5">{SINGLE_DELIVERY_OPTION.eta}</p>
+                    <p className="text-sm font-bold text-white">
+                      {settings.freeDeliveryLabel || SINGLE_DELIVERY_OPTION.name}
+                    </p>
+                    <p className="text-xs text-emerald-200/90 mt-0.5">
+                      {settings.deliveryEta || SINGLE_DELIVERY_OPTION.eta}
+                    </p>
                     <p className="text-[11px] text-zinc-300 mt-1">{SINGLE_DELIVERY_OPTION.note}</p>
                   </div>
                 </div>
@@ -556,10 +726,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
                 </button>
               </div>
             </form>
-          ) : (
-            /* STEP 2: Half Payment via Easypaisa + Screenshot Upload */
-            <form onSubmit={handlePlaceOrder} className="space-y-5 animate-fade-up">
-              {/* Recipient preview bar */}
+          ) : step === 'auth' ? (
+            <div className="space-y-4 animate-fade-up">
               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
                   <span className="text-zinc-400">Delivering to: </span>
@@ -567,40 +735,150 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
                     {name} ({phone})
                   </strong>
                   <p className="text-zinc-400 mt-0.5">
-                    {address}, {city === 'Other' ? customCity : city} •{' '}
-                    <span className="text-emerald-400 font-semibold">Free Delivery on Cash</span>
+                    {address}, {city === 'Other' ? customCity : city}
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setStep(1)}
+                  onClick={() => setStep('details')}
                   className="text-rose-300 hover:text-rose-200 underline font-semibold cursor-pointer"
                 >
-                  Change
+                  Edit
                 </button>
+              </div>
+
+              <CustomerAuthCard
+                initialName={name}
+                initialPhone={phone}
+                initialProvince={province}
+                initialCity={city === 'Other' ? customCity : city}
+                initialAddress={address}
+                initialPackaging={packaging}
+                subtitle="Enter your Full Name, Username & Password (or Log In) to save your profile and continue to payment."
+                onSuccess={(user) => {
+                  if (user.name && !name) setName(user.name);
+                  setStep('payment');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            </div>
+          ) : (
+            /* STEP PAYMENT: Full Order Summary (Product, Price, Address) + 50% Easypaisa + Screenshot */
+            <form onSubmit={handlePlaceOrder} className="space-y-5 animate-fade-up">
+              {/* Complete Order & Address Summary Card (Always visible on Mobile & Desktop) */}
+              <div className="p-4 sm:p-5 rounded-3xl lush-card space-y-4">
+                <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+                  <div>
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
+                      Order Summary • Logged in {currentUser ? `@${currentUser.username}` : ''}
+                    </span>
+                    <h2 className="text-base sm:text-lg font-bold text-white mt-1">
+                      Your Product, Price &amp; Delivery Details
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setStep('details')}
+                    className="text-xs text-rose-300 hover:text-rose-200 underline font-semibold cursor-pointer shrink-0"
+                  >
+                    Edit Details
+                  </button>
+                </div>
+
+                {/* Products & Price Breakdown */}
+                <div className="space-y-2.5">
+                  {cart.map(({ product, quantity }) => (
+                    <div
+                      key={product.id}
+                      className="flex items-center gap-3 p-2.5 rounded-2xl bg-white/[0.03] border border-white/8 text-xs"
+                    >
+                      <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#1a1624] shrink-0 relative">
+                        <img
+                          src={product.image}
+                          alt={product.title}
+                          className={`w-full h-full object-cover ${discreetMode ? 'blur-lg' : ''}`}
+                        />
+                        {discreetMode && (
+                          <Lock className="w-3.5 h-3.5 text-amber-300 absolute inset-0 m-auto" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-white font-semibold line-clamp-2">
+                          {discreetMode ? `Private Item #${product.id}` : product.title}
+                        </p>
+                        <p className="text-zinc-400 mt-0.5">
+                          Qty: {quantity} × {formatPKR(product.price)}
+                        </p>
+                      </div>
+                      <span className="text-sm font-bold text-white shrink-0">
+                        {formatPKR(product.price * quantity)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-3 text-xs pt-1">
+                  <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/8 space-y-1">
+                    <p className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">
+                      Delivering To
+                    </p>
+                    <p className="text-sm font-bold text-white">{name}</p>
+                    <p className="text-zinc-200 font-medium">{phone}</p>
+                    <p className="text-zinc-300">
+                      {address}, {city === 'Other' ? customCity : city}, {province}
+                    </p>
+                    <p className="text-[11px] text-emerald-300">{packaging}</p>
+                    {notes && <p className="text-[11px] text-amber-200">Note: {notes}</p>}
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/8 space-y-1.5">
+                    <p className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">
+                      Price &amp; Payment Split
+                    </p>
+                    <div className="flex justify-between text-zinc-300">
+                      <span>Subtotal</span>
+                      <span>{formatPKR(subtotal)}</span>
+                    </div>
+                    {discountAmount > 0 && (
+                      <div className="flex justify-between text-emerald-400">
+                        <span>Discount ({promoCode})</span>
+                        <span>-{formatPKR(discountAmount)}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between text-zinc-300">
+                      <span>Delivery Charges</span>
+                      <span className="text-emerald-400 font-bold">FREE (Rs. 0)</span>
+                    </div>
+                    <div className="flex justify-between text-sm font-bold text-white pt-1.5 border-t border-white/10">
+                      <span>Total Bill</span>
+                      <span>{formatPKR(grandTotal)}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Half Payment Split Box */}
               <div className="p-5 rounded-3xl bg-[#13101a] border border-amber-400/35 space-y-4">
                 <div className="space-y-1.5">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[11px] font-semibold">
-                    50% Advance Policy
+                    {advancePercent}% Advance Policy
                   </span>
                   <h2 className="text-lg sm:text-xl font-bold text-white">
-                    Send Half Payment ({formatPKR(halfAdvance)}) on Easypaisa
+                    Send {advancePercent}% Advance ({formatPKR(halfAdvance)}) on {easypaisa.service}
                   </h2>
                   <p className="text-xs text-zinc-300 leading-relaxed">
                     To confirm your order and prevent fake bookings or uncollected returns,{' '}
-                    <strong>50% advance payment</strong> is required before shipping. You will pay
-                    the remaining <strong className="text-emerald-300">{formatPKR(remainingCash)}</strong>{' '}
-                    in cash to the rider when your plain private parcel arrives.
+                    <strong>{advancePercent}% advance payment</strong> is required before shipping.
+                    You will pay the remaining{' '}
+                    <strong className="text-emerald-300">{formatPKR(remainingCash)}</strong> in cash
+                    to the rider when your plain private parcel arrives.
                   </p>
                 </div>
 
                 {/* Price Split Cards */}
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/35">
-                    <p className="text-amber-200">Pay Now (50% Half)</p>
+                    <p className="text-amber-200">Pay Now ({advancePercent}% Advance)</p>
                     <p className="text-xl sm:text-2xl font-extrabold text-amber-300 mt-0.5">
                       {formatPKR(halfAdvance)}
                     </p>
@@ -621,13 +899,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
                     </div>
                     <div>
                       <p className="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">
-                        {EASYPAISA_ACCOUNT.service} Account
+                        {easypaisa.service} Account
                       </p>
                       <p className="text-xl sm:text-2xl font-mono font-extrabold text-white tracking-wider mt-0.5">
-                        {EASYPAISA_ACCOUNT.number}
+                        {easypaisa.number}
                       </p>
                       <p className="text-sm font-semibold text-emerald-200">
-                        Account Name: <span className="text-white">{EASYPAISA_ACCOUNT.title}</span>
+                        Account Name: <span className="text-white">{easypaisa.title}</span>
                       </p>
                     </div>
                   </div>
@@ -669,7 +947,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
                         Tap to Upload Payment Screenshot
                       </p>
                       <p className="text-[11px] text-zinc-400">
-                        Send {formatPKR(halfAdvance)} to {EASYPAISA_ACCOUNT.number} ({EASYPAISA_ACCOUNT.title}) &amp; attach screenshot
+                        Send {formatPKR(halfAdvance)} to {easypaisa.number} ({easypaisa.title}) &amp; attach screenshot
                       </p>
                     </button>
                   ) : (
@@ -760,7 +1038,30 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
                   <p className="text-white font-medium line-clamp-1">
                     {discreetMode ? `Private Item #${product.id}` : product.title}
                   </p>
-                  <p className="text-zinc-400">Qty: {quantity}</p>
+                  <div className="flex items-center gap-1.5 mt-1">
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(product.id, quantity - 1)}
+                      className="w-5 h-5 rounded bg-white/10 text-zinc-200 flex items-center justify-center cursor-pointer"
+                    >
+                      <Minus className="w-3 h-3" />
+                    </button>
+                    <span className="text-zinc-300 px-1">{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(product.id, quantity + 1)}
+                      className="w-5 h-5 rounded bg-white/10 text-zinc-200 flex items-center justify-center cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeFromCart(product.id)}
+                      className="ml-1 text-zinc-500 hover:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
                 </div>
                 <span className="font-semibold text-white">
                   {formatPKR(product.price * quantity)}
@@ -768,6 +1069,44 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
               </div>
             ))}
           </div>
+
+          <form onSubmit={handleApplyPromo} className="space-y-1.5 pt-2 border-t border-white/10">
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Tag className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value)}
+                  placeholder="Promo code (VELVET10 / PAK500)"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-rose-400/50"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer"
+              >
+                Apply
+              </button>
+            </div>
+            {promoCode && (
+              <div className="flex items-center justify-between text-[11px] text-emerald-400">
+                <span>Active code: {promoCode}</span>
+                <button
+                  type="button"
+                  onClick={clearPromoCode}
+                  className="text-zinc-400 hover:text-white underline cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+            {promoMsg && !promoCode && (
+              <p className={`text-[11px] ${promoMsg.ok ? 'text-emerald-400' : 'text-amber-300'}`}>
+                {promoMsg.text}
+              </p>
+            )}
+          </form>
 
           <div className="space-y-2 pt-4 border-t border-white/10 text-xs">
             <div className="flex justify-between text-zinc-400">
@@ -788,14 +1127,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
               <span>Total Bill</span>
               <span>{formatPKR(grandTotal)}</span>
             </div>
-            {step === 2 && (
+            {step === 'payment' && (
               <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 space-y-1">
                 <div className="flex justify-between text-amber-200 font-semibold">
-                  <span>Pay Now (50% Easypaisa):</span>
+                  <span>Pay Now ({advancePercent}% {easypaisa.service}):</span>
                   <span>{formatPKR(halfAdvance)}</span>
                 </div>
                 <div className="flex justify-between text-emerald-300 font-semibold">
-                  <span>Cash on Delivery (50%):</span>
+                  <span>Cash on Delivery ({100 - advancePercent}%):</span>
                   <span>{formatPKR(remainingCash)}</span>
                 </div>
               </div>
@@ -805,8 +1144,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onTrackOrder
           <div className="flex items-center gap-2 text-[11px] text-zinc-400 justify-center">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>
-              {step === 2
-                ? `100% Plain Private Box • Easypaisa: ${EASYPAISA_ACCOUNT.number}`
+              {step === 'payment'
+                ? `100% Plain Private Box • ${easypaisa.service}: ${easypaisa.number}`
                 : '100% Plain Private Box • Free Delivery on Cash'}
             </span>
           </div>

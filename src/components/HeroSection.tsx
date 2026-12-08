@@ -17,6 +17,7 @@ interface HeroSectionProps {
   onExploreCatalog: () => void;
   onSelectCategory: (cat: string) => void;
   onOpenProduct: (slug: string) => void;
+  onGoCheckout: () => void;
 }
 
 const QUICK_COLLECTIONS = [
@@ -34,6 +35,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onExploreCatalog,
   onSelectCategory,
   onOpenProduct,
+  onGoCheckout,
 }) => {
   const { discreetMode, addToCart } = useStore();
 
@@ -184,7 +186,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </p>
                 </div>
                 <button
-                  onClick={() => addToCart(featuredProduct)}
+                  onClick={() => {
+                    addToCart(featuredProduct);
+                    onGoCheckout();
+                  }}
                   className="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-lg shadow-rose-950/50 active:scale-95 transition-transform cursor-pointer shrink-0"
                 >
                   Order Now

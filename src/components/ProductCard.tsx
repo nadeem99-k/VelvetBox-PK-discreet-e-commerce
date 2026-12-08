@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, Heart, Lock, ShoppingBag, Star } from 'lucide-react';
+import { Eye, Heart, Lock, Plus, ShoppingBag, Star } from 'lucide-react';
 import { Product } from '../types';
 import { formatPKR } from '../data/pakistan';
 import { useStore } from '../context/StoreContext';
@@ -8,12 +8,14 @@ interface ProductCardProps {
   product: Product;
   onOpenProduct: (slug: string) => void;
   onQuickView: (product: Product) => void;
+  onGoCheckout: () => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = React.memo(
-  ({ product, onOpenProduct, onQuickView }) => {
+  ({ product, onOpenProduct, onQuickView, onGoCheckout }) => {
     const { discreetMode, wishlist, toggleWishlist, addToCart } = useStore();
     const isSaved = wishlist.includes(product.id);
+    const outOfStock = product.inStock === false;
 
     return (
       <article className="card-perf group flex flex-col rounded-2xl lush-card overflow-hidden transition-transform duration-200 active:scale-[0.98] shadow-lg shadow-black/30">
@@ -44,14 +46,22 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(
 
           {/* Top Badges */}
           <div className="absolute top-2 left-2 flex flex-wrap gap-1 pointer-events-none">
-            {product.discountPercent > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold shadow">
-                -{product.discountPercent}%
+            {outOfStock ? (
+              <span className="px-2 py-0.5 rounded-full bg-zinc-900/95 text-rose-300 border border-rose-400/40 text-[10px] font-bold shadow">
+                Out of Stock
               </span>
+            ) : (
+              <>
+                {product.discountPercent > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold shadow">
+                    -{product.discountPercent}%
+                  </span>
+                )}
+                <span className="px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/30 text-[9px] sm:text-[10px] font-semibold">
+                  Free Delivery
+                </span>
+              </>
             )}
-            <span className="px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/30 text-[9px] sm:text-[10px] font-semibold">
-              Free Delivery
-            </span>
           </div>
 
           {/* Action Buttons (No backdrop-blur for silky mobile scroll) */}
@@ -123,13 +133,30 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(
               </span>
             </div>
 
-            <button
-              onClick={() => addToCart(product)}
-              className="w-full py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-rose-600 via-pink-600 to-rose-500 hover:brightness-110 text-white text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-rose-950/40 active:scale-95 transition-transform cursor-pointer"
-            >
-              <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-              <span>Order Now</span>
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                disabled={outOfStock}
+                onClick={() => {
+                  addToCart(product);
+                  onGoCheckout();
+                }}
+                className="flex-1 py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-rose-600 via-pink-600 to-rose-500 hover:brightness-110 disabled:opacity-45 disabled:grayscale text-white text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-rose-950/40 active:scale-95 transition-transform cursor-pointer"
+              >
+                <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+                <span>{outOfStock ? 'Out of Stock' : 'Order Now'}</span>
+              </button>
+              {!outOfStock && (
+                <button
+                  type="button"
+                  title="Add to Bag"
+                  aria-label="Add to Bag"
+                  onClick={() => addToCart(product)}
+                  className="p-2.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-zinc-200 hover:text-white active:scale-95 transition-transform cursor-pointer shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </article>

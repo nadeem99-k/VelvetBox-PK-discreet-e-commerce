@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
@@ -18,20 +18,28 @@ interface QuickViewModalProps {
   product: Product | null;
   onClose: () => void;
   onOpenFull: (slug: string) => void;
+  onGoCheckout: () => void;
 }
 
 export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   product,
   onClose,
   onOpenFull,
+  onGoCheckout,
 }) => {
   const [qty, setQty] = useState(1);
-  const { discreetMode, addToCart, setIsCartOpen } = useStore();
+  const { discreetMode, addToCart, settings } = useStore();
+
+  useEffect(() => {
+    setQty(1);
+  }, [product?.id]);
 
   if (!product) return null;
 
+  const outOfStock = product.inStock === false;
   const waUrl = buildWhatsAppOrderUrl(
-    `Assalam-o-Alaikum, I want to order: ${product.title} (${formatPKR(product.price)}) Qty: ${qty} with Discreet COD in Pakistan.`
+    `Assalam-o-Alaikum, I want to order: ${product.title} (${formatPKR(product.price)}) Qty: ${qty} with Discreet COD in Pakistan.`,
+    settings.whatsappNumber
   );
 
   return (
@@ -140,15 +148,16 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
               </div>
 
               <button
+                disabled={outOfStock}
                 onClick={() => {
                   addToCart(product, qty);
                   onClose();
-                  setIsCartOpen(true);
+                  onGoCheckout();
                 }}
-                className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 transition-transform cursor-pointer"
+                className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 disabled:opacity-45 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 transition-transform cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Add &amp; Checkout</span>
+                <span>{outOfStock ? 'Out of Stock' : 'Order Now'}</span>
               </button>
             </div>
 

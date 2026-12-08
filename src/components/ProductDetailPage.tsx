@@ -36,7 +36,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 }) => {
   const [qty, setQty] = useState(1);
   const [selectedCity, setSelectedCity] = useState('Lahore');
-  const { discreetMode, addToCart, recentlyViewed, recordViewedProduct, notify } = useStore();
+  const { discreetMode, addToCart, recentlyViewed, recordViewedProduct, notify, settings } = useStore();
+  const outOfStock = product.inStock === false;
 
   const [reviews, setReviews] = useState<ProductReview[]>([]);
   const [revAuthor, setRevAuthor] = useState('');
@@ -78,7 +79,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     : '2–3 Working Days Free Delivery on Cash';
 
   const waUrl = buildWhatsAppOrderUrl(
-    `Assalam-o-Alaikum VelvetBox PK, I want to order "${product.title}" (${formatPKR(product.price)}) x${qty} to ${selectedCity}.`
+    `Assalam-o-Alaikum ${settings.storeName}, I want to order "${product.title}" (${formatPKR(product.price)}) x${qty} to ${selectedCity}.`,
+    settings.whatsappNumber
   );
 
   const submitReview = async (e: React.FormEvent) => {
@@ -152,8 +154,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <span className="px-2.5 sm:px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/25 text-rose-300 text-[11px] sm:text-xs font-medium">
                 {product.category}
               </span>
-              <span className="px-2.5 sm:px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-[11px] sm:text-xs font-medium">
-                In Stock • Pakistan
+              <span
+                className={`px-2.5 sm:px-3 py-1 rounded-full border text-[11px] sm:text-xs font-medium ${
+                  outOfStock
+                    ? 'bg-rose-500/15 border-rose-400/25 text-rose-300'
+                    : 'bg-emerald-500/15 border-emerald-400/25 text-emerald-300'
+                }`}
+              >
+                {outOfStock ? 'Out of Stock' : 'In Stock • Pakistan'}
               </span>
               <div className="flex items-center gap-1 text-amber-400 text-xs sm:ml-auto">
                 <Star className="w-4 h-4 fill-current" />
@@ -243,21 +251,23 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </div>
 
               <button
+                disabled={outOfStock}
                 onClick={() => addToCart(product, qty)}
-                className="flex-1 py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
+                className="flex-1 py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 disabled:opacity-45 border border-white/15 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Add to Bag</span>
+                <span>{outOfStock ? 'Out of Stock' : 'Add to Bag'}</span>
               </button>
 
               <button
+                disabled={outOfStock}
                 onClick={() => {
                   addToCart(product, qty);
                   onGoCheckout();
                 }}
-                className="w-full sm:w-auto sm:flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-semibold text-sm shadow-lg shadow-rose-950/60 active:scale-95 transition-all cursor-pointer"
+                className="w-full sm:w-auto sm:flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 disabled:opacity-45 text-white font-semibold text-sm shadow-lg shadow-rose-950/60 active:scale-95 transition-all cursor-pointer"
               >
-                Order Now
+                {outOfStock ? 'Unavailable' : 'Order Now'}
               </button>
             </div>
 
@@ -409,6 +419,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 product={item}
                 onOpenProduct={onOpenProduct}
                 onQuickView={onQuickView}
+                onGoCheckout={onGoCheckout}
               />
             ))}
           </div>
@@ -428,6 +439,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 product={item}
                 onOpenProduct={onOpenProduct}
                 onQuickView={onQuickView}
+                onGoCheckout={onGoCheckout}
               />
             ))}
           </div>
@@ -446,19 +458,21 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button
+            disabled={outOfStock}
             onClick={() => addToCart(product, qty)}
-            className="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white text-xs font-semibold active:scale-95"
+            className="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 disabled:opacity-45 text-white text-xs font-semibold active:scale-95"
           >
             + Bag
           </button>
           <button
+            disabled={outOfStock}
             onClick={() => {
               addToCart(product, qty);
               onGoCheckout();
             }}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 text-white text-xs font-semibold shadow-lg active:scale-95"
+            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 disabled:opacity-45 text-white text-xs font-semibold shadow-lg active:scale-95"
           >
-            Order Now
+            {outOfStock ? 'Unavailable' : 'Order Now'}
           </button>
         </div>
       </div>

@@ -3,7 +3,6 @@ import {
   Eye,
   EyeOff,
   Heart,
-  LayoutDashboard,
   Menu,
   PackageSearch,
   Search,
@@ -11,11 +10,12 @@ import {
   ShoppingBag,
   Sparkles,
   Truck,
+  User,
   X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
-export type ActivePage = 'home' | 'product' | 'checkout' | 'track' | 'admin' | 'wishlist';
+export type ActivePage = 'home' | 'product' | 'checkout' | 'track' | 'vault' | 'wishlist' | 'profile';
 
 interface NavbarProps {
   activePage: ActivePage;
@@ -43,7 +43,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSearchChange,
   onOpenMobileMenu,
 }) => {
-  const { cartCount, wishlist, discreetMode, toggleDiscreetMode, setIsCartOpen } = useStore();
+  const { cartCount, wishlist, discreetMode, toggleDiscreetMode, setIsCartOpen, settings, currentUser } = useStore();
+  const tickerItems = settings.tickerItems?.length ? settings.tickerItems : TICKER_ITEMS;
 
   return (
     <header className="sticky top-0 z-40">
@@ -52,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="ticker-track">
           {[0, 1].map((dup) => (
             <div key={dup} className="flex items-center shrink-0">
-              {TICKER_ITEMS.map((msg, i) => (
+              {tickerItems.map((msg, i) => (
                 <span
                   key={`${dup}-${i}`}
                   className="inline-flex items-center gap-2 px-5 sm:px-7 font-medium whitespace-nowrap"
@@ -94,14 +95,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-serif-display text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    VelvetBox
+                    {settings.storeName.replace(/\s+PK$/i, '')}
                   </span>
                   <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">
                     PK
                   </span>
                 </div>
                 <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-amber-200/70 -mt-1">
-                  {discreetMode ? 'Wellness & Care' : 'Lush Private Store'}
+                  {discreetMode ? 'Wellness & Care' : settings.tagline}
                 </p>
               </div>
             </button>
@@ -159,16 +160,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             <button
-              onClick={() => onNavigate('admin')}
-              title="Orders Panel"
-              className={`hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full text-xs font-medium border transition-all cursor-pointer active:scale-95 ${
-                activePage === 'admin'
-                  ? 'bg-rose-500/25 text-rose-100 border-rose-400/50'
+              onClick={() => onNavigate('profile')}
+              title={currentUser ? `Profile (@${currentUser.username})` : 'Sign Up / Log In'}
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full text-xs font-medium border transition-all cursor-pointer active:scale-95 ${
+                activePage === 'profile'
+                  ? 'bg-emerald-500/25 text-emerald-100 border-emerald-400/50'
                   : 'bg-white/[0.06] text-zinc-200 border-rose-200/15 hover:bg-white/10'
               }`}
             >
-              <LayoutDashboard className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline">Orders</span>
+              <User className="w-3.5 h-3.5 text-emerald-300" />
+              <span className="hidden sm:inline max-w-[90px] truncate">
+                {currentUser ? currentUser.name.split(' ')[0] : 'Login'}
+              </span>
             </button>
 
             <button

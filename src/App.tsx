@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUp, MessageCircle } from 'lucide-react';
-import productsData from './data/products.json';
 import { Product } from './types';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { ActivePage, Navbar } from './components/Navbar';
@@ -13,6 +12,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { CheckoutPage } from './components/CheckoutPage';
 import { TrackOrderPage } from './components/TrackOrderPage';
 import { AdminOrdersPage } from './components/AdminOrdersPage';
+import { ProfilePage } from './components/ProfilePage';
 import { DiscreetInfoStrip } from './components/DiscreetInfoStrip';
 import { Footer } from './components/Footer';
 import { AgeGateModal } from './components/AgeGateModal';
@@ -21,10 +21,8 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileMenuDrawer } from './components/MobileMenuDrawer';
 import { buildWhatsAppOrderUrl } from './data/pakistan';
 
-const ALL_PRODUCTS = productsData as Product[];
-
 const StoreShell: React.FC = () => {
-  const { toasts, wishlist } = useStore();
+  const { products, settings, toasts, wishlist } = useStore();
   const [activePage, setActivePage] = useState<ActivePage>('home');
   const [activeSlug, setActiveSlug] = useState<string>('');
   const [trackQuery, setTrackQuery] = useState<string>('');
@@ -37,16 +35,16 @@ const StoreShell: React.FC = () => {
 
   const categories = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const p of ALL_PRODUCTS) {
+    for (const p of products) {
       counts[p.category] = (counts[p.category] || 0) + 1;
     }
     return [
-      { name: 'All', count: ALL_PRODUCTS.length },
+      { name: 'All', count: products.length },
       ...Object.entries(counts)
         .sort((a, b) => b[1] - a[1])
         .map(([name, count]) => ({ name, count })),
     ];
-  }, []);
+  }, [products]);
 
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 520);
@@ -64,8 +62,10 @@ const StoreShell: React.FC = () => {
         setActivePage('checkout');
       } else if (hash.startsWith('/track')) {
         setActivePage('track');
-      } else if (hash === '/admin') {
-        setActivePage('admin');
+      } else if (hash === '/vb-desk-948') {
+        setActivePage('vault');
+      } else if (hash === '/profile') {
+        setActivePage('profile');
       } else if (hash === '/wishlist') {
         setActivePage('wishlist');
       } else {
@@ -82,6 +82,8 @@ const StoreShell: React.FC = () => {
     if (page === 'product' && slug) {
       setActiveSlug(slug);
       window.location.hash = `#/product/${slug}`;
+    } else if (page === 'vault') {
+      window.location.hash = '#/vb-desk-948';
     } else if (page === 'home') {
       window.location.hash = '#/';
     } else {
@@ -102,21 +104,25 @@ const StoreShell: React.FC = () => {
   };
 
   const activeProduct = useMemo(
-    () => ALL_PRODUCTS.find((p) => p.slug === activeSlug) || ALL_PRODUCTS[0],
-    [activeSlug]
+    () => products.find((p) => p.slug === activeSlug) || products[0],
+    [activeSlug, products]
   );
 
   const wishlistProducts = useMemo(
-    () => ALL_PRODUCTS.filter((p) => wishlist.includes(p.id)),
-    [wishlist]
+    () => products.filter((p) => wishlist.includes(p.id)),
+    [wishlist, products]
   );
 
   const featuredProduct =
-    ALL_PRODUCTS.find(
-      (p) => p.category === 'Full-Body Dolls' && p.title.toLowerCase().includes('life size')
+    products.find(
+      (p) =>
+        p.inStock !== false &&
+        p.category === 'Full-Body Dolls' &&
+        p.title.toLowerCase().includes('life size')
     ) ||
-    ALL_PRODUCTS.find((p) => p.category === 'Full-Body Dolls') ||
-    ALL_PRODUCTS[0];
+    products.find((p) => p.inStock !== false && p.category === 'Full-Body Dolls') ||
+    products.find((p) => p.inStock !== false) ||
+    products[0];
 
   return (
     <div className="min-h-screen flex flex-col bg-[#07050c] text-[#fdf8fa] pb-16 md:pb-0">
@@ -151,7 +157,7 @@ const StoreShell: React.FC = () => {
           <>
             <HeroSection
               featuredProduct={featuredProduct}
-              totalCount={ALL_PRODUCTS.length}
+              totalCount={products.length}
               onExploreCatalog={jumpToCatalog}
               onSelectCategory={(cat) => {
                 setSelectedCategory(cat);
@@ -160,15 +166,17 @@ const StoreShell: React.FC = () => {
                   ?.scrollIntoView({ behavior: 'smooth' });
               }}
               onOpenProduct={(slug) => navigate('product', slug)}
+              onGoCheckout={() => navigate('checkout')}
             />
 
             <FlashDealsStrip
-              products={ALL_PRODUCTS}
+              products={products}
               onOpenProduct={(slug) => navigate('product', slug)}
+              onGoCheckout={() => navigate('checkout')}
             />
 
             <CatalogSection
-              products={ALL_PRODUCTS}
+              products={products}
               selectedCategory={selectedCategory}
               onSelectCategory={setSelectedCategory}
               priceBucket={priceBucket}
@@ -177,16 +185,17 @@ const StoreShell: React.FC = () => {
               onSearchChange={setSearchQuery}
               onOpenProduct={(slug) => navigate('product', slug)}
               onQuickView={setQuickViewProduct}
+              onGoCheckout={() => navigate('checkout')}
             />
 
             <DiscreetInfoStrip />
           </>
         )}
 
-        {activePage === 'product' && (
+        {activePage === 'product' && activeProduct && (
           <ProductDetailPage
             product={activeProduct}
-            allProducts={ALL_PRODUCTS}
+            allProducts={products}
             onBack={() => navigate('home')}
             onOpenProduct={(slug) => navigate('product', slug)}
             onGoCheckout={() => navigate('checkout')}
@@ -201,12 +210,26 @@ const StoreShell: React.FC = () => {
               setTrackQuery(tid);
               navigate('track');
             }}
+            onOpenProfile={() => navigate('profile')}
           />
         )}
 
         {activePage === 'track' && <TrackOrderPage initialQuery={trackQuery} />}
 
-        {activePage === 'admin' && <AdminOrdersPage />}
+        {activePage === 'vault' && <AdminOrdersPage onBackToStore={() => navigate('home')} />}
+
+        {activePage === 'profile' && (
+          <ProfilePage
+            onOpenProduct={(slug) => navigate('product', slug)}
+            onQuickView={setQuickViewProduct}
+            onTrackOrder={(tid) => {
+              setTrackQuery(tid);
+              navigate('track');
+            }}
+            onShopNow={() => navigate('home')}
+            onGoCheckout={() => navigate('checkout')}
+          />
+        )}
 
         {activePage === 'wishlist' && (
           <section className="max-w-7xl mx-auto px-3 sm:px-6 py-8 sm:py-10 space-y-6 animate-fade-up">
@@ -225,7 +248,7 @@ const StoreShell: React.FC = () => {
                   onClick={() => navigate('home')}
                   className="px-6 py-3 rounded-full bg-rose-600 text-white text-xs font-semibold cursor-pointer"
                 >
-                  Explore All {ALL_PRODUCTS.length} Products
+                  Explore All {products.length} Products
                 </button>
               </div>
             ) : (
@@ -236,6 +259,7 @@ const StoreShell: React.FC = () => {
                     product={p}
                     onOpenProduct={(slug) => navigate('product', slug)}
                     onQuickView={setQuickViewProduct}
+                    onGoCheckout={() => navigate('checkout')}
                   />
                 ))}
               </div>
@@ -261,6 +285,7 @@ const StoreShell: React.FC = () => {
         product={quickViewProduct}
         onClose={() => setQuickViewProduct(null)}
         onOpenFull={(slug) => navigate('product', slug)}
+        onGoCheckout={() => navigate('checkout')}
       />
 
       {/* Back to Top Button */}
@@ -278,7 +303,10 @@ const StoreShell: React.FC = () => {
 
       {/* Floating WhatsApp Concierge */}
       <a
-        href={buildWhatsAppOrderUrl('Assalam-o-Alaikum VelvetBox PK, I want to place a discreet COD order.')}
+        href={buildWhatsAppOrderUrl(
+          `Assalam-o-Alaikum ${settings.storeName}, I want to place a discreet COD order.`,
+          settings.whatsappNumber
+        )}
         target="_blank"
         rel="noreferrer"
         title="Chat on WhatsApp"

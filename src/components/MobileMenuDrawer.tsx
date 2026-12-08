@@ -5,12 +5,12 @@ import {
   EyeOff,
   Heart,
   Home,
-  LayoutDashboard,
   MessageCircle,
   PackageSearch,
   ShieldCheck,
   Sparkles,
   Tag,
+  User,
   X,
 } from 'lucide-react';
 import { ActivePage } from './Navbar';
@@ -43,7 +43,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
   onSelectPriceBucket,
   onNavigate,
 }) => {
-  const { wishlist, discreetMode, toggleDiscreetMode } = useStore();
+  const { wishlist, discreetMode, toggleDiscreetMode, settings, currentUser } = useStore();
 
   if (!open) return null;
 
@@ -64,7 +64,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
             </div>
             <div>
               <p className="font-serif-display text-xl font-bold text-white leading-none">
-                VelvetBox PK
+                {settings.storeName}
               </p>
               <p className="text-[10px] text-emerald-300 font-semibold mt-0.5">
                 Free Delivery on Cash • Plain Box
@@ -126,13 +126,15 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
 
             <button
               onClick={() => {
-                onNavigate('admin');
+                onNavigate('profile');
                 onClose();
               }}
               className="flex items-center gap-2 p-3 rounded-2xl lush-card text-xs font-semibold text-white active:scale-95"
             >
-              <LayoutDashboard className="w-4 h-4 text-amber-300" />
-              <span>Orders Panel</span>
+              <User className="w-4 h-4 text-emerald-400" />
+              <span className="truncate">
+                {currentUser ? currentUser.name.split(' ')[0] : 'Login / Sign Up'}
+              </span>
             </button>
           </div>
 
@@ -218,7 +220,10 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
         {/* Drawer Footer */}
         <div className="p-4 border-t border-rose-200/10 bg-[#0c0713] space-y-2.5">
           <a
-            href={buildWhatsAppOrderUrl('Assalam-o-Alaikum VelvetBox PK, I need help choosing a product.')}
+            href={buildWhatsAppOrderUrl(
+              `Assalam-o-Alaikum ${settings.storeName}, I need help choosing a product.`,
+              settings.whatsappNumber
+            )}
             target="_blank"
             rel="noreferrer"
             className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg"

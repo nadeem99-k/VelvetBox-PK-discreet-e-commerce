@@ -32,9 +32,14 @@ export type OrderStatus =
   | 'Discreet Packing'
   | 'Handed to Courier'
   | 'Out for Delivery'
-  | 'Delivered';
+  | 'Delivered'
+  | 'Cancelled';
 
-export type PaymentVerificationStatus = 'Pending Verification' | 'Verified' | 'Paid Full';
+export type PaymentVerificationStatus =
+  | 'Pending Verification'
+  | 'Verified'
+  | 'Paid Full'
+  | 'Rejected';
 
 export interface OrderTimelineEvent {
   status: string;
@@ -93,4 +98,49 @@ export interface ProductReview {
   comment: string;
   createdAt: string;
   verified: boolean;
+  productTitle?: string;
+  productSlug?: string;
+}
+
+export interface PromoCodeConfig {
+  code: string;
+  type: 'percent' | 'flat';
+  value: number;
+  active: boolean;
+  label?: string;
+}
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  username: string;
+  phone: string;
+  whatsapp: string;
+  province: string;
+  city: string;
+  address: string;
+  preferredPackaging: string;
+  createdAt: string;
+  updatedAt: string;
+  orderCount?: number;
+  totalSpent?: number;
+}
+
+export interface StoreSettings {
+  storeName: string;
+  tagline: string;
+  whatsappNumber: string;
+  easypaisa: {
+    service: string;
+    number: string;
+    formattedNumber: string;
+    title: string;
+  };
+  advancePercent: number;
+  freeDeliveryLabel: string;
+  deliveryEta: string;
+  tickerItems: string[];
+  promoCodes: PromoCodeConfig[];
+  checkoutPaused: boolean;
+  maintenanceMessage: string;
 }

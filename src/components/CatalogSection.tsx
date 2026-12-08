@@ -15,6 +15,7 @@ interface CatalogSectionProps {
   onSearchChange: (q: string) => void;
   onOpenProduct: (slug: string) => void;
   onQuickView: (product: Product) => void;
+  onGoCheckout: () => void;
 }
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating' | 'discount';
@@ -29,6 +30,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
   onSearchChange,
   onOpenProduct,
   onQuickView,
+  onGoCheckout,
 }) => {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [visibleCount, setVisibleCount] = useState(24);
@@ -215,6 +217,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
               product={product}
               onOpenProduct={onOpenProduct}
               onQuickView={onQuickView}
+              onGoCheckout={onGoCheckout}
             />
           ))}
         </div>
